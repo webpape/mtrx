@@ -43,6 +43,7 @@
     "convert:vue": "tsx packages/cli/src/index.ts convert",
     "convert:react": "tsx packages/cli/src/index.ts convert",
     "bench": "tsx packages/compiler/src/benchmark.ts",
+    "bench:ai": "tsx benchmarks/ai-prompt-test/measure.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"

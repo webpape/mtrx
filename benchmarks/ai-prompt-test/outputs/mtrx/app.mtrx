@@ -1,0 +1,142 @@
+@1{bg:#0b0f14,fg:#eef2f7,c:#131922,bd:#222c3a,mut:#8b98ab,acc:#6ee7b7}
+@0{bg:#f4f6f9,fg:#111827,c:#ffffff,bd:#e2e8f0,mut:#64748b,acc:#059669}
+
+css{
+  .wrap{max-width:1200px;margin:0 auto;padding:16px;display:grid;gap:16px}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .kpi{background:$c;border:1px solid $bd;border-radius:14px;padding:16px;display:grid;gap:4px}
+  .kpi-val{font-size:1.75rem;font-weight:700;letter-spacing:-0.02em}
+  .panel{background:$c;border:1px solid $bd;border-radius:14px;padding:16px;display:grid;gap:12px}
+  .toolbar{display:grid;gap:10px}
+  .search-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .search-row input{flex:1;min-width:200px}
+  .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .filter-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .asg-chip{background:transparent;color:$fg;border:1px solid $bd;border-radius:999px;padding:4px 10px;font-size:.82rem;cursor:pointer}
+  .asg-chip.on{background:$acc;color:$bg;border-color:$acc;font-weight:600}
+  button.pill{cursor:pointer;font:inherit;border:none}
+  .form-grid{display:grid;gap:10px}
+  .field{display:grid;gap:4px}
+  .label{font-size:.8rem;color:$mut;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+}
+@w>=768{
+  .wrap{padding:24px;gap:20px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .form-grid{grid-template-columns:2fr 1.2fr 1.2fr .7fr auto;align-items:end}
+}
+
+T Status="Todo"|"In Progress"|"Done"
+T Priority="High"|"Medium"|"Low"
+T Task{id:num,title:str,assignee:str,priority:Priority,status:Status,points:num}
+
+~dark@local("sprint-dark")=1;
+$q=""; $st="All"; $pr="All"; $asg="All"; $msg="";
+$title:str[req,min=3]="";
+$assignee="";
+$prio:Priority="Medium";
+$pts=3;
+
+$tasks@local("sprint-tasks"):Task[]=Task[
+  [1,"Implement OAuth2 PKCE login flow","Maya Lin","High","In Progress",8],
+  [2,"Design sprint velocity dashboard","Noah Patel","Medium","Done",5],
+  [3,"Fix WebSocket reconnect race condition","Sofia Reyes","High","In Progress",5],
+  [4,"Write API integration tests for billing","Liam O'Connor","Medium","Todo",3],
+  [5,"Upgrade PostgreSQL connection pooling","Elena Vance","Low","Done",3],
+  [6,"Audit mobile accessibility contrast ratios","Marcus Chen","Low","Todo",2]
+]
+
+=$inProg:num=(cnt($tasks,t=>t.status==="In Progress"))
+=$done:num=(cnt($tasks,t=>t.status==="Done"))
+=$rate:num=(pct($done,$tasks.length))
+=$assignees:str[]=(["All",...new Set($tasks.map(t=>t.assignee))])
+=$list:Task[]=($tasks.filter(t=>($st==="All"||t.status===$st)&&($pr==="All"||t.priority===$pr)&&($asg==="All"||t.assignee===$asg)&&(has(t.title,$q)||has(t.assignee,$q))))
+
+fn add(){
+  if(!valid("$title"))return toast(err("$title")||"Title must be at least 3 characters");
+  const title=$title.trim();
+  const assignee=$assignee.trim()||"Unassigned";
+  const points=Math.max(1,+$pts||1);
+  $tasks=[{id:Date.now(),title,assignee,priority:$prio,status:"Todo",points},...$tasks];
+  $title=""; $assignee=""; $prio="Medium"; $pts=3;
+  toast("Created task: "+title)
+}
+
+fn del(id:num){
+  $tasks=rm($tasks,id);
+  toast("Task deleted")
+}
+
+fn cycle(t:Task){
+  const next:Status=t.status==="Todo"?"In Progress":t.status==="In Progress"?"Done":"Todo";
+  $tasks=up($tasks,t.id,{status:next});
+  toast(t.title+" → "+next)
+}
+
+fn clearDone(){
+  const n=$done;
+  if(!n)return toast("No completed tasks to clear");
+  $tasks=$tasks.filter(t=>t.status!=="Done");
+  toast("Cleared "+n+" completed "+(n===1?"task":"tasks"))
+}
+
+C Kpi(label:str,val:str){[.kpi .muted"{label}" .kpi-val"{val}"]}
+
+[H L"Team Task & Sprint Tracker" !~dark->:root"◑"]
+[M
+  [.wrap
+    [.kpis
+      <Kpi("Total Tasks",String($tasks.length))>
+      <Kpi("In Progress",String($inProg))>
+      <Kpi("Done",String($done))>
+      <Kpi("Completion","{$rate}%")>
+    ]
+
+    [.panel
+      .section-title"Add Task"
+      [.form-grid
+        [.field
+          .label"Title"
+          I$title:"Task title (min 3 chars)"@(add())
+          .mtrx-field-err"{err('$title')}"
+        ]
+        [.field
+          .label"Assignee"
+          I$assignee:"Assignee name"@(add())
+        ]
+        [.field
+          .label"Priority"
+          C$prio[Priority]
+        ]
+        [.field
+          .label"Story Points"
+          I$pts#num:"Pts"@(add())
+        ]
+        !.primary(add())"ic:plus Add Task"
+      ]
+    ]
+
+    [.panel
+      [.toolbar
+        [.search-row
+          I$q#search:"Search by title or assignee..."
+          !(csv("sprint-tasks.csv",$list))"ic:download Export CSV"
+          !(clearDone())"ic:trash Clear Completed ({$done})"
+        ]
+        [.filter-row
+          [.filter-group .label"Status" C$st["All",Status]]
+          [.filter-group .label"Priority" C$pr["All",Priority]]
+          [.filter-group .label"Assignee" $assignees|*{button.asg-chip[$asg===it?"on":""]@($asg=it):.(it)}]
+        ]
+      ]
+      $list|*T{
+        "Title">b:.title,
+        "Assignee">.nowrap>.av[hue(it.assignee)]:.(ini(it.assignee))+span:.assignee,
+        "Priority">.pill[it.priority==="High"?"err":it.priority==="Medium"?"warn":"ok"]:.priority,
+        "Status">button.pill[it.status==="Done"?"ok":it.status==="In Progress"?"acc":"warn"]@(cycle(it)):.status,
+        "Points".num:.(it.points+" pts"),
+        "">button.mtrx-btn.icon.ghost@(del(it.id)):"ic:trash Delete"
+      }:"No tasks match your current filters."
+    ]
+  ]
+]
+[K$msg]

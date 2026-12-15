@@ -28,6 +28,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "benchmarks/react-ts/**"
+    "benchmarks/react-ts/**",
+    "benchmarks/ai-prompt-test/outputs/**"
   ]
 }

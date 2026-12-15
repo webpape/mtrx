@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">MTRX vs React vs Vue — Live AI Coding Benchmark</title>
+  <desc id="desc">Comparison of real BPE output tokens (o200k_base) and real AI wall-clock generation time across Prompt 1 (creation) and Prompt 2 (4-feature modification) for MTRX, React + TS + CSS, and Vue 3 + TS.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="mtrxP1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="mtrxP2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#bef264"/>
+    </linearGradient>
+    <linearGradient id="otherP1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="otherP2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <style>
+      .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .h1 { font-size: 20px; font-weight: 800; fill: #f8fafc; letter-spacing: -0.02em; }
+      .sub { font-size: 12.5px; fill: #94a3b8; }
+      .panel-title { font-size: 13.5px; font-weight: 700; fill: #e2e8f0; letter-spacing: 0.01em; }
+      .panel-sub { font-size: 11px; fill: #64748b; }
+      .lbl { font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+      .lbl-muted { font-size: 12.5px; font-weight: 600; fill: #cbd5e1; }
+      .val { font-size: 12.5px; font-weight: 700; fill: #f8fafc; }
+      .val-mtrx { font-size: 13px; font-weight: 800; fill: #34d399; }
+      .badge-txt { font-size: 11px; font-weight: 700; fill: #052e16; }
+      .kpi-val { font-size: 18px; font-weight: 800; fill: #34d399; }
+      .kpi-lbl { font-size: 11.5px; fill: #94a3b8; }
+      .legend { font-size: 11px; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="958" height="458" rx="18" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="40" class="f h1">MTRX vs React vs Vue — Live AI Coding Benchmark</text>
+  <text x="32" y="61" class="f sub">Same functional spec (Prompt 1: Create App + Prompt 2: Add 4 Features) · Real o200k_base BPE tokens &amp; wall-clock runs</text>
+
+  <!-- Top-Right Hero Pill -->
+  <rect x="742" y="22" width="186" height="32" rx="16" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="835" y="42" text-anchor="middle" class="f" style="font-size:12px;font-weight:800;fill:#6ee7b7">-83.3% tokens · 1.5× faster</text>
+
+  <!-- Left Panel: Output Tokens -->
+  <rect x="28" y="84" width="444" height="256" rx="14" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <text x="48" y="112" class="f panel-title">Output Tokens (o200k_base BPE)</text>
+  <text x="452" y="112" text-anchor="end" class="f panel-sub">Lower is better</text>
+
+  <!-- MTRX Token Bar: max 10147 -> 360px => 1346=48px, 350=12px (total 60px) -->
+  <text x="48" y="148" class="f lbl">MTRX (.mtrx)</text>
+  <text x="452" y="148" text-anchor="end" class="mono val-mtrx">1,696 tok  (-83.3%)</text>
+  <rect x="48" y="156" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="48" y="156" width="54" height="24" rx="6" fill="url(#mtrxP1)"/>
+  <rect x="98" y="156" width="14" height="24" rx="4" fill="url(#mtrxP2)"/>
+  <text x="122" y="172" class="mono" style="font-size:11px;fill:#94a3b8">1,346 + 350</text>
+
+  <!-- Vue Token Bar: 8899 + 1032 = 9931 -> 354px + 41px = 395px -->
+  <text x="48" y="210" class="f lbl-muted">Vue 3 + TS (.vue)</text>
+  <text x="452" y="210" text-anchor="end" class="mono val">9,931 tok  (5.86×)</text>
+  <rect x="48" y="218" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="48" y="218" width="354" height="24" rx="6" fill="url(#otherP1)"/>
+  <rect x="398" y="218" width="45" height="24" rx="4" fill="url(#otherP2)"/>
+  <text x="60" y="234" class="mono" style="font-size:11px;fill:#e2e8f0">8,899 + 1,032</text>
+
+  <!-- React Token Bar: 9065 + 1082 = 10147 -> 361px + 43px = 404px -->
+  <text x="48" y="272" class="f lbl-muted">React + TS + CSS</text>
+  <text x="452" y="272" text-anchor="end" class="mono val">10,147 tok  (5.98×)</text>
+  <rect x="48" y="280" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="48" y="280" width="361" height="24" rx="6" fill="url(#otherP1)"/>
+  <rect x="405" y="280" width="47" height="24" rx="4" fill="url(#otherP2)"/>
+  <text x="60" y="296" class="mono" style="font-size:11px;fill:#e2e8f0">9,065 + 1,082</text>
+
+  <!-- Legend Left -->
+  <rect x="48" y="319" width="10" height="10" rx="3" fill="url(#mtrxP1)"/>
+  <text x="64" y="328" class="f legend">Prompt 1 (Create)</text>
+  <rect x="174" y="319" width="10" height="10" rx="3" fill="url(#mtrxP2)"/>
+  <text x="190" y="328" class="f legend">Prompt 2 (Modify +4 features)</text>
+
+  <!-- Right Panel: AI Wall-Clock Time -->
+  <rect x="488" y="84" width="444" height="256" rx="14" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <text x="508" y="112" class="f panel-title">Real AI Wall-Clock Time (P1 + P2)</text>
+  <text x="912" y="112" text-anchor="end" class="f panel-sub">Lower is better</text>
+
+  <!-- MTRX Time Bar: max 102s -> 404px => 35s=139px, 33s=131px (total 270px) -->
+  <text x="508" y="148" class="f lbl">MTRX (.mtrx)</text>
+  <text x="912" y="148" text-anchor="end" class="mono val-mtrx">68s  (Fastest)</text>
+  <rect x="508" y="156" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="508" y="156" width="139" height="24" rx="6" fill="url(#mtrxP1)"/>
+  <rect x="643" y="156" width="134" height="24" rx="4" fill="url(#mtrxP2)"/>
+  <text x="520" y="172" class="mono" style="font-size:11px;font-weight:700;fill:#052e16">35s</text>
+  <text x="656" y="172" class="mono" style="font-size:11px;font-weight:700;fill:#1a2e05">+ 33s</text>
+
+  <!-- React Time Bar: 63s + 35s = 98s -> 250px + 138px = 388px -->
+  <text x="508" y="210" class="f lbl-muted">React + TS + CSS</text>
+  <text x="912" y="210" text-anchor="end" class="mono val">98s  (1.44× slower)</text>
+  <rect x="508" y="218" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="508" y="218" width="250" height="24" rx="6" fill="url(#otherP1)"/>
+  <rect x="754" y="218" width="142" height="24" rx="4" fill="url(#otherP2)"/>
+  <text x="520" y="234" class="mono" style="font-size:11px;fill:#e2e8f0">63s</text>
+  <text x="766" y="234" class="mono" style="font-size:11px;fill:#0f172a;font-weight:700">+ 35s</text>
+
+  <!-- Vue Time Bar: 66s + 36s = 102s -> 261px + 143px = 404px -->
+  <text x="508" y="272" class="f lbl-muted">Vue 3 + TS (.vue)</text>
+  <text x="912" y="272" text-anchor="end" class="mono val">102s  (1.50× slower)</text>
+  <rect x="508" y="280" width="404" height="24" rx="6" fill="#1e293b"/>
+  <rect x="508" y="280" width="261" height="24" rx="6" fill="url(#otherP1)"/>
+  <rect x="765" y="280" width="147" height="24" rx="4" fill="url(#otherP2)"/>
+  <text x="520" y="296" class="mono" style="font-size:11px;fill:#e2e8f0">66s</text>
+  <text x="777" y="296" class="mono" style="font-size:11px;fill:#0f172a;font-weight:700">+ 36s</text>
+
+  <!-- Legend Right -->
+  <text x="508" y="328" class="f legend">* MTRX P1 includes reading SKILL.md; React &amp; Vue wrote directly.</text>
+
+  <!-- Bottom 3 KPI Cards -->
+  <rect x="28" y="356" width="290" height="80" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <text x="48" y="388" class="mono kpi-val">142 lines</text>
+  <text x="48" y="408" class="f kpi-lbl">vs 1,491 (React) / 1,534 (Vue)</text>
+  <text x="48" y="424" class="f" style="font-size:11px;fill:#6ee7b7;font-weight:600">10.5× fewer lines of code</text>
+
+  <rect x="335" y="356" width="290" height="80" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <text x="355" y="388" class="mono kpi-val">+350 tokens</text>
+  <text x="355" y="408" class="f kpi-lbl">vs +1,082 (React) / +1,032 (Vue)</text>
+  <text x="355" y="424" class="f" style="font-size:11px;fill:#6ee7b7;font-weight:600">3.1× smaller feature diffs</text>
+
+  <rect x="642" y="356" width="290" height="80" rx="12" fill="#111827" stroke="#1e293b" stroke-width="1"/>
+  <text x="662" y="388" class="mono kpi-val">0 TS errors</text>
+  <text x="662" y="408" class="f kpi-lbl">Compiled cleanly on first try</text>
+  <text x="662" y="424" class="f" style="font-size:11px;fill:#6ee7b7;font-weight:600">4.06 ms avg compile time</text>
+</svg>

@@ -1,0 +1,14 @@
+{
+  "runDateUtc": "2026-12-15T23:13:56Z",
+  "prompt": "benchmarks/ai-prompt-test/PROMPT.md",
+  "notes": "3 parallel AI agents on the same model & functional spec (Prompt 1: greenfield creation; Prompt 2: 4-feature modification in place).",
+  "prompt1": {
+    "wallClockSeconds": { "mtrx": 35, "react": 63, "vue": 66 },
+    "tokensO200k": { "mtrx": 1346, "react": 9065, "vue": 8899 },
+    "lines": { "mtrx": 118, "react": 1354, "vue": 1379 }
+  },
+  "prompt2": {
+    "runDateUtc": "2026-12-15T23:28:09Z",
+    "wallClockSeconds": { "mtrx": 33, "react": 35, "vue": 36 }
+  }
+}

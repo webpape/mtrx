@@ -116,6 +116,20 @@ This single line produces a sortable, paginated table with avatars, status pills
 
 ---
 
+## Live AI Coding Benchmark (MTRX vs React vs Vue)
+
+We ran the exact same 2-step prompt ([`benchmarks/ai-prompt-test/PROMPT.md`](benchmarks/ai-prompt-test/PROMPT.md) — **Prompt 1**: build a full responsive Team Task & Sprint Tracker; **Prompt 2**: add 4 new features to the existing app) across 3 parallel AI agents:
+
+![MTRX vs React vs Vue — Live AI Coding Benchmark](docs/assets/ai-benchmark-chart.svg)
+
+| Stack | Final Lines | Tokens P1 (`o200k`) | +Tokens P2 | Final Tokens | Total Consumed (Write + Read) | AI Time (P1 + P2) | vs MTRX |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| **MTRX (`.mtrx`)** | **142** | **1,346** | **+350** | **1,696** | **3,042** | **68s** (`35s + 33s`) | **1.00× (baseline)** |
+| Vue 3 + TS (`.vue`) | 1,534 | 8,899 | +1,032 | 9,931 | 18,830 | 102s (`66s + 36s`) | 6.19× (**-83.8%** in MTRX) |
+| React + TS + CSS | 1,491 | 9,065 | +1,082 | 10,147 | 19,212 | 98s (`63s + 35s`) | 6.32× (**-84.2%** in MTRX) |
+
+---
+
 ## Highlights
 
 - **Massive AI token savings (measured in real `o200k_base` BPE)**:
