@@ -68,6 +68,62 @@ yarn convert:react examples/react-demo/TaskApp.tsx --build
 
 ---
 
+## Utiliser MTRX dans un projet externe
+
+MTRX peut être utilisé dans n’importe quel dossier en dehors de ce dépôt :
+
+### 1. Installer le CLI localement (une seule fois)
+
+```bash
+git clone https://github.com/webpape/mtrx.git ~/.mtrx
+cd ~/.mtrx && yarn install
+
+# Ajouter un alias `mtrx` dans ~/.zshrc ou ~/.bashrc :
+echo 'alias mtrx="npx --prefix ~/.mtrx tsx ~/.mtrx/packages/cli/src/index.ts"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+### 2. Créer un nouveau projet externe (avec skills IA incluses)
+
+```bash
+# Génère app.mtrx, mtrx.config.json, llms.txt et .agents/skills/
+mtrx init mon-app --template m3e        # Templates : m3e | minimal | fullstack
+cd mon-app
+
+mtrx dev                                # Serveur HMR sub-ms sur http://127.0.0.1:4173
+mtrx check app.mtrx --json              # Vérification TypeScript stricte (format agent IA)
+mtrx build --mode pwa --outDir dist     # Build PWA statique prêt pour GitHub Pages / Vercel / Netlify
+```
+
+### 3. Ajouter les skills IA dans un projet déjà existant
+
+```bash
+cd mon-projet-existant
+mtrx skills install                     # Copie .agents/skills/ + llms.txt
+mtrx spec m3e                           # Affiche l'aide-mémoire compact dans le terminal
+```
+
+### 4. Partir du boilerplate complet `m3e-application`
+
+```bash
+cp -R ~/.mtrx/examples/m3e-application mon-saas
+cd mon-saas && mtrx dev
+```
+
+### 5. Intégration dans un projet Vite existant
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+import mtrx from 'vite-plugin-mtrx';
+
+export default defineConfig({
+  plugins: [mtrx({ mode: 'pwa', strictTypeCheck: true })],
+});
+```
+
+---
+
 ## Exemple minimal (5 lignes — Spécification v1.0)
 
 ```mtrx
