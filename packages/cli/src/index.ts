@@ -7,6 +7,7 @@ import { convertFileToMtrx } from '@mtrx/converter';
 import { loadMtrxConfig, MtrxConfig } from './config.js';
 import { startDevServer } from './dev-server.js';
 import { buildProject } from './builder.js';
+import { getSpecContent, initMtrxProject, installMtrxSkills, InitTemplate } from './agent-tools.js';
 
 function parseArgs(argv: string[]) {
   const [cmd = 'help', ...rest] = argv;
@@ -79,20 +80,89 @@ async function main() {
       break;
     }
     case 'check': {
-      const entryAbs = path.resolve(cwd, config.entry);
+      const targetEntry = positional[0] ?? config.entry;
+      const entryAbs = path.resolve(cwd, targetEntry);
       const src = fs.readFileSync(entryAbs, 'utf-8');
       const res = compileMtrx(src, {
         strictTypeCheck: true,
         mode: config.mode,
         baseDir: path.dirname(entryAbs),
       });
-      if (res.ok) {
+      if (flags.json === true) {
+        const payload = {
+          ok: res.ok,
+          entry: targetEntry,
+          compileTimeMs: Number(res.compileTimeMs.toFixed(2)),
+          tokensO200k: encodeO200k(src).length,
+          importedFiles: res.importedFiles.map((f) => path.relative(cwd, f)),
+          usedM3Tags: res.output?.usedM3Tags ?? [],
+          diagnostics: res.diagnostics.map((d) => ({
+            code: d.code,
+            severity: d.severity,
+            message: d.message,
+            line: d.location.line,
+            column: d.location.column,
+            hint: d.hint ?? null,
+          })),
+        };
+        console.log(JSON.stringify(payload, null, 2));
+        if (!res.ok) process.exit(1);
+      } else if (res.ok) {
         console.log(
-          `\x1b[32m✓ MTRX check passed\x1b[0m (${config.entry}) in ${res.compileTimeMs.toFixed(2)}ms — 0 errors`
+          `\x1b[32m✓ MTRX check passed\x1b[0m (${targetEntry}) in ${res.compileTimeMs.toFixed(2)}ms — 0 errors`
         );
       } else {
-        console.error(formatDiagnostics(res.diagnostics, config.entry));
+        console.error(formatDiagnostics(res.diagnostics, targetEntry));
         process.exit(1);
+      }
+      break;
+    }
+    case 'spec': {
+      const topic = positional[0] ?? 'all';
+      const spec = getSpecContent(topic);
+      if (flags.json === true) {
+        console.log(JSON.stringify(spec, null, 2));
+      } else if (spec.ok) {
+        console.log(spec.content);
+      } else {
+        console.error(`\x1b[31m✖ ${spec.content}\x1b[0m`);
+      }
+      if (!spec.ok) process.exit(1);
+      break;
+    }
+    case 'init': {
+      const dirArg = positional[0] ?? 'my-mtrx-app';
+      const tplRaw = typeof flags.template === 'string' ? flags.template : 'm3e';
+      const template: InitTemplate =
+        tplRaw === 'minimal' || tplRaw === 'm3e' || tplRaw === 'fullstack' ? tplRaw : 'm3e';
+      const targetDir = path.resolve(cwd, dirArg);
+      const created = initMtrxProject(targetDir, { template, mode: config.mode });
+      if (flags.json === true) {
+        console.log(JSON.stringify(created, null, 2));
+      } else {
+        console.log('');
+        console.log(`\x1b[32m✓ Initialized MTRX (${created.template}) project\x1b[0m in ${path.relative(cwd, created.dir) || '.'}/`);
+        console.log(`  Files:  ${created.files.join(', ')}`);
+        console.log(`  AI:     ${created.skillsInstalled} skill files + llms.txt installed in .agents/skills/`);
+        console.log(`  Next:   cd ${dirArg} && mtrx dev`);
+        console.log('');
+      }
+      break;
+    }
+    case 'skills': {
+      const sub = positional[0] ?? 'install';
+      if (sub !== 'install') {
+        console.error('Usage: mtrx skills install [targetDir]');
+        process.exit(1);
+      }
+      const targetDir = path.resolve(cwd, positional[1] ?? '.');
+      const result = installMtrxSkills(targetDir);
+      if (flags.json === true) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `\x1b[32m✓ Installed ${result.installedFiles} MTRX AI skill files\x1b[0m into ${path.relative(cwd, result.skillsDir) || '.agents/skills'}${result.llmsTxt ? ' (+ llms.txt)' : ''}`
+        );
       }
       break;
     }
@@ -178,14 +248,17 @@ async function main() {
     }
     default: {
       console.log(`
-MTRX CLI v2.0 — Ultra-dense AI-native UI compiler
+MTRX CLI v3.1 — Minimal Token Reactive eXpression (AI-native UI compiler)
 
 Usage:
-  mtrx dev     [--entry file.mtrx] [--port 4173] [--mode spa|pwa]
-  mtrx build   [--entry file.mtrx] [--outDir dist] [--mode spa|pwa] [--inline]
-  mtrx check   [--entry file.mtrx]
-  mtrx fmt     <file.mtrx|dir> [...] [--check] [--indent 3]
-  mtrx convert <App.vue|App.tsx> [-o out.mtrx] [--build] [--mode spa|pwa]
+  mtrx dev            [--entry file.mtrx] [--port 4173] [--mode spa|pwa]
+  mtrx build          [--entry file.mtrx] [--outDir dist] [--mode spa|pwa|ssg|ssr] [--inline]
+  mtrx check          [file.mtrx] [--entry file.mtrx] [--json]
+  mtrx spec           [all|syntax|signals|m3e|datagrid|api|responsive|types] [--json]
+  mtrx init           <dir> [--template m3e|minimal|fullstack] [--mode pwa|spa] [--json]
+  mtrx skills install [targetDir] [--json]
+  mtrx fmt            <file.mtrx|dir> [...] [--check] [--indent 3]
+  mtrx convert        <App.vue|App.tsx> [-o out.mtrx] [--build] [--mode spa|pwa]
 `);
     }
   }

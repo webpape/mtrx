@@ -52,9 +52,12 @@ yarn build:pwa     # Force un build PWA
 yarn build:ssg     # Prerender statique par vue (SEO/LCP)
 yarn build:ssr     # Serveur Edge/Node (server.mjs + api.mjs)
 
-# 4. Vérifier le typage TypeScript, les tests et les benchmarks tokens
-yarn mtrx:check
-yarn fmt examples           # Formate les .mtrx (3 espaces) ; --check pour vérifier sans écrire
+# 4. Vérifier le typage TypeScript, les outils IA-first du CLI, les tests et benchmarks
+yarn mtrx:check examples/m3e-application/app.mtrx --json   # Diagnostics JSON structurés pour agents IA
+yarn mtrx:spec m3e                                          # Aide-mémoire compact directement dans le terminal
+yarn mtrx:init mon-app --template m3e                       # Crée un projet + installe les skills IA & llms.txt
+yarn mtrx:skills install                                    # Installe les skills IA dans un projet existant
+yarn fmt examples                                           # Formate les .mtrx (3 espaces) ; --check pour vérifier
 yarn test
 yarn bench
 

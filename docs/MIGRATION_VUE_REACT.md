@@ -48,7 +48,7 @@ Le convertisseur **affiche un avertissement** pour chaque élément qu'il ne rep
 
 - composants enfants, `props`, `emit`, `useContext`, `useReducer` et hooks personnels (seul le composant principal est converti) ;
 - objets modifiés sur place (`t.ok = true` sur un élément de liste) : écrire `$l=up($l,id,{ok:true})` ;
-- listes dans une liste dont les éléments ont leurs propres événements particuliers ;
+- listes imbriquées, et événements autres que le clic sur les éléments d'une liste ;
 - `ref` vers un élément, `v-html`, `dangerouslySetInnerHTML`, attributs `{...props}` ;
 - fonction de nettoyage d'un `useEffect`.
 

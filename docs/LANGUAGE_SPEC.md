@@ -45,12 +45,14 @@ NodeExpr      = LayoutZone | LogoNode | TextNode | ReactiveText
 LogoNode      = "L" StringLit ;
 TextNode      = [ ClassList ] StringLit ;
 ReactiveText  = "=" [ ClassList ] ( SignalRef | "(" Expr ")" ) ;
-InputNode     = ( "⌨" | "I" ) ValSig [ "#" InputType ] ":" StringLit ;
+InputNode     = ( "⌨" | "I" ) ValSig [ "#" InputType ] ":" StringLit [ "@(" Expr ")" ] ;
 ToggleTheme   = ( "⚡" | "!" ) BoolSig ( "↗" | "->" ) ":root" StringLit ;
 ActionBtn     = ( "⚡" | "!" ) [ ClassList ] [ SignalRef ] "(" Expr ")" StringLit ;
 NavLink       = ">" "/" RouteName StringLit ;
 SwitchNode    = ( "⏻" | "S" ) BoolSig StringLit ;
 ChipsNode     = ( "◫" | "C" ) ValSig "[" OptionList "]" ;
+OptionList    = Option { "," Option } ;
+Option        = StringLit [ ":" StringLit ] | TypeName ;   (* "valeur":"Libellé" *)
 SliderNode    = ( "↔" | "R" ) ValSig "(" Number ".." Number [ "," Number ] ")" StringLit ;
 ProgressNode  = ( "▬" | "P" ) "(" Expr "," Expr ")" StringLit ;
 Conditional   = "?" "(" Expr ")" "{" { NodeExpr } "}" [ ":" ( Conditional | "{" { NodeExpr } "}" ) ] ;

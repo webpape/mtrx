@@ -24,8 +24,11 @@
 - [fullstack-v3 (Multi-file + Co-located API)](examples/fullstack-v3/app.mtrx)
 - [pulse.mtrx (5-line Minimal Reference)](examples/pulse.mtrx)
 
-## CLI Quick Reference
+## CLI Quick Reference (Agent-First)
+- `yarn mtrx:spec [syntax|signals|m3e|datagrid|api|responsive|types]` — Print compact AI cheatsheet directly in terminal (`--json` supported)
+- `yarn mtrx:check <file.mtrx> --json` — Strict TypeScript + MTRX verification with structured JSON diagnostics & token count
+- `yarn mtrx:init <dir> --template m3e|minimal|fullstack` — Scaffold a new project with `.agents/skills/` and `llms.txt`
+- `yarn mtrx:skills install [dir]` — Install MTRX AI skills into any existing workspace
 - `yarn dev:m3e-app` — Start sub-ms HMR dev server for the flagship M3E boilerplate
-- `yarn mtrx:check --entry <file.mtrx>` — Strict TypeScript + MTRX static verification
 - `yarn build:m3e-app` — Compile production PWA (HTML/CSS/JS + Service Worker + `api.mjs`)
 - `yarn test` — Run Vitest unit + JSDOM E2E test suite

@@ -99,7 +99,6 @@ export function shortenTsType(raw: string): string {
     .join('')
     .replace(/^\|/, '')
     .replace(/\b(?:React\.)?(?:Form|Change|Mouse|Keyboard|Focus|Synthetic)Event<[^>]*>+|\bReact\.\w*Event\b/g, 'any')
-    .replace(/=>/g, '=>')
     .trim();
 }
 
