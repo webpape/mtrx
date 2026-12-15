@@ -28,6 +28,8 @@
     "build:pwa": "tsx packages/cli/src/index.ts build --mode pwa",
     "build:ssg": "tsx packages/cli/src/index.ts build --entry examples/fullstack-v3/app.mtrx --mode ssg --outDir dist-ssg",
     "build:ssr": "tsx packages/cli/src/index.ts build --entry examples/fullstack-v3/app.mtrx --mode ssr --outDir dist-ssr",
+    "build:npm": "node scripts/build-npm.mjs",
+    "publish:npm": "node scripts/build-npm.mjs && cd dist-npm && npm publish --access public --registry=https://registry.npmjs.org",
     "lsp": "tsx packages/vscode-mtrx/src/lsp.ts",
     "install:vscode": "node packages/vscode-mtrx/install.mjs",
     "pack:vscode": "cd packages/vscode-mtrx && npx -y @vscode/vsce package --no-dependencies",

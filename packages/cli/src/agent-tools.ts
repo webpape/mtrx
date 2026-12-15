@@ -3,7 +3,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dir, '../../..');
+function resolvePackageRoot(startDir: string): string {
+  let cur = startDir;
+  for (let i = 0; i < 6; i++) {
+    if (fs.existsSync(path.join(cur, '.agents', 'skills')) || fs.existsSync(path.join(cur, 'llms.txt'))) {
+      return cur;
+    }
+    const parent = path.dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  return path.resolve(startDir, '../../..');
+}
+const REPO_ROOT = resolvePackageRoot(__dir);
 
 export type SpecTopic = 'all' | 'syntax' | 'signals' | 'm3e' | 'datagrid' | 'api' | 'responsive' | 'types';
 

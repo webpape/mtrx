@@ -72,15 +72,21 @@ yarn convert:react examples/react-demo/TaskApp.tsx --build
 
 MTRX can be used in any folder outside this repository:
 
-### 1. Install the CLI locally (one-time setup)
+### 1. Install the CLI via npm (recommended)
 
 ```bash
-git clone https://github.com/webpape/mtrx.git ~/.mtrx
-cd ~/.mtrx && yarn install
+# Install globally
+npm install -g @webpape/mtrx
 
-# Add an `mtrx` alias to ~/.zshrc or ~/.bashrc:
-echo 'alias mtrx="npx --prefix ~/.mtrx tsx ~/.mtrx/packages/cli/src/index.ts"' >> ~/.zshrc
-source ~/.zshrc
+# Or run directly without installing
+npx @webpape/mtrx init my-app --template m3e
+```
+
+Or build/publish the single `@webpape/mtrx` npm package from this monorepo:
+
+```bash
+yarn build:npm                          # Builds dist-npm/ (@webpape/mtrx)
+yarn publish:npm                        # Builds and publishes @webpape/mtrx to npm
 ```
 
 ### 2. Create a new external project (with AI skills included)
