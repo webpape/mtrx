@@ -1,0 +1,38 @@
+{
+  "MTRX Material 3 Expressive App": {
+    "prefix": "mtrx-m3e",
+    "body": [
+      "use m3e{seed:#6750a4}",
+      "~1@local=1",
+      "[H L\"$1\" ⚡~1↗:root\"◑\"]",
+      "[M html{<m3-card variant=\"elevated\"><span class=\"m3-headline-sm\">$1</span><m3-button variant=\"filled\" label=\"Action\" @click=\"toast('OK')\"></m3-button></m3-card>}]",
+      "[K\\$9]"
+    ],
+    "description": "Scaffold a Material 3 Expressive MTRX app"
+  },
+  "MTRX Reusable Component": {
+    "prefix": "mtrx-comp",
+    "body": [
+      "C ${1:Card}(${2:title}:str, ${3:val}:str){",
+      "  [G.card .muted =(${2:title}) =.kpi-val(${3:val})]",
+      "}"
+    ],
+    "description": "Create a typed reusable MTRX component"
+  },
+  "MTRX Full-Stack API Route": {
+    "prefix": "mtrx-api",
+    "body": [
+      "api ${1|GET,POST,PUT,DELETE|} ${2:/api/items}<${3:Item[]}> => {",
+      "  $0",
+      "}"
+    ],
+    "description": "Create a co-located typed backend API route"
+  },
+  "MTRX Validated Persistent Signal": {
+    "prefix": "mtrx-sig",
+    "body": [
+      "\\$${1:0}@${2|local,idb,url|}:${3|str,num|}[${4:req,min=3}]=\"${5}\""
+    ],
+    "description": "Signal with persistence and schema validation"
+  }
+}

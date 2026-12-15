@@ -1,0 +1,7 @@
+{
+  "title": "Vue 3 → MTRX, tâches",
+  "pwa": {
+    "shortName": "Tâches",
+    "description": "Application de tâches convertie automatiquement en MTRX."
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "title": "M3 Expressive, vitrine MTRX",
+  "pwa": {
+    "shortName": "M3 Expressive",
+    "description": "Les 37 composants Material 3 Expressive, compilés par MTRX.",
+    "themeColor": "#6750a4",
+    "backgroundColor": "#141218"
+  }
+}

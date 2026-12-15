@@ -1,0 +1,31 @@
+# MTRX — Minimal Token Reactive eXpression
+
+> AI-native, zero-Virtual-DOM reactive UI language with strict TypeScript, Material 3 Expressive (37 Web Components), sub-ms HMR, and SPA/PWA/SSR/SSG compilation.
+> Repository: https://github.com/webpape/mtrx
+
+## Core Documentation
+- [Language Specification](docs/LANGUAGE_SPEC.md): Syntax, signals (`$x`, `~y`), computed (`=$c: T = (...)`), pipelines, Emmet templates (`§`), zones (`[H] [A] [V] [N] [D] [B] [O] [K]`), responsive queries (`@w`, `@h`, `@c`).
+- [TypeScript Type System](docs/TYPE_SYSTEM.md): `T` interfaces/types, generics, `fn`/`afn`, `ts{}`/`js{}`, tabular data (`Order[[...]]`), static checking & `.d.ts` output.
+- [Material 3 Expressive](docs/M3_EXPRESSIVE.md): `use m3e{seed:#6750a4}`, 37 native Web Components (`M3.*` / `[M3.*]`), dynamic OKLCH color, SVG icon tokens (`ic:*`).
+- [Full-Stack v3 Guide](docs/V3_FULLSTACK_GUIDE.md): Multi-file `use "./file.mtrx"`, reusable `C` components, `@local`/`@url`/`@idb` persistence, schema validation, co-located `api GET/POST` routes, SSR/SSG.
+- [Mobile Components](docs/MOBILE_COMPONENTS.md): Swipeable Drawer, Bottom Sheet, Modal, Bottom Nav (`*N` reuse), Toast.
+- [SPA & PWA Config](docs/SPA_PWA_CONFIG.md): `mtrx.config.json`, Service Worker, Manifest, Vite plugin.
+- [Vue 3 & React Migration](docs/MIGRATION_VUE_REACT.md): Automated converters (`yarn convert:vue`, `yarn convert:react`).
+- [Token Benchmark](docs/TOKEN_BENCHMARK.md): Real BPE (`o200k_base`) token savings (-60% to -90%).
+
+## Agent Skills
+- [MTRX Language Skill](.agents/skills/mtrx-language/SKILL.md)
+- [MTRX App Builder Skill](.agents/skills/mtrx-app-builder/SKILL.md)
+- [MTRX Material 3 Expressive Skill](.agents/skills/mtrx-m3-expressive/SKILL.md)
+
+## Reference Examples
+- [m3e-application (Full Responsive Boilerplate)](examples/m3e-application/app.mtrx)
+- [m3e-showcase (37 M3E Components)](examples/m3e-showcase/app.mtrx)
+- [fullstack-v3 (Multi-file + Co-located API)](examples/fullstack-v3/app.mtrx)
+- [pulse.mtrx (5-line Minimal Reference)](examples/pulse.mtrx)
+
+## CLI Quick Reference
+- `yarn dev:m3e-app` — Start sub-ms HMR dev server for the flagship M3E boilerplate
+- `yarn mtrx:check --entry <file.mtrx>` — Strict TypeScript + MTRX static verification
+- `yarn build:m3e-app` — Compile production PWA (HTML/CSS/JS + Service Worker + `api.mjs`)
+- `yarn test` — Run Vitest unit + JSDOM E2E test suite

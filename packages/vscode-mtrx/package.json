@@ -1,0 +1,68 @@
+{
+  "name": "mtrx-vscode",
+  "displayName": "MTRX Language Support (Syntax + LSP)",
+  "description": "Syntax highlighting, snippets, formatter, live diagnostics, autocompletion (<m3-*> & stdlib), and hover docs for the MTRX language (.mtrx)",
+  "version": "3.0.0",
+  "publisher": "mtrx-lang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webpape/mtrx.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:mtrx"
+  ],
+  "main": "./extension.js",
+  "bin": {
+    "mtrx-lsp": "./src/lsp.ts"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "mtrx",
+        "aliases": [
+          "MTRX",
+          "mtrx"
+        ],
+        "extensions": [
+          ".mtrx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mtrx",
+        "scopeName": "source.mtrx",
+        "path": "./syntaxes/mtrx.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "mtrx",
+        "path": "./snippets/mtrx.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[mtrx]": {
+        "editor.tabSize": 3,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.defaultFormatter": "mtrx-lang.mtrx-vscode"
+      }
+    }
+  },
+  "devDependencies": {
+    "@mtrx/compiler": "2.0.0",
+    "@mtrx/m3-expressive": "2.0.0"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "mtrx",
+  "version": "3.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MTRX (Minimal Token Reactive eXpression) — AI-native zero-Virtual-DOM reactive UI language with TypeScript, Material 3 Expressive, sub-ms HMR, and SPA/PWA/SSR/SSG compilation",
+  "homepage": "https://github.com/webpape/mtrx#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webpape/mtrx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/webpape/mtrx/issues"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "tsx packages/cli/src/index.ts dev",
+    "dev:pulse": "tsx packages/cli/src/index.ts dev --entry examples/pulse.mtrx",
+    "dev:m3e": "tsx packages/cli/src/index.ts dev --entry examples/m3e-showcase/app.mtrx",
+    "dev:m3e-app": "tsx packages/cli/src/index.ts dev --entry examples/m3e-application/app.mtrx",
+    "dev:v3": "tsx packages/cli/src/index.ts dev --entry examples/fullstack-v3/app.mtrx",
+    "build": "tsx packages/cli/src/index.ts build",
+    "build:m3e": "tsx packages/cli/src/index.ts build --entry examples/m3e-showcase/app.mtrx --outDir dist-m3e",
+    "build:m3e-app": "tsx packages/cli/src/index.ts build --entry examples/m3e-application/app.mtrx --outDir dist-m3e-app",
+    "build:spa": "tsx packages/cli/src/index.ts build --mode spa",
+    "build:pwa": "tsx packages/cli/src/index.ts build --mode pwa",
+    "build:ssg": "tsx packages/cli/src/index.ts build --entry examples/fullstack-v3/app.mtrx --mode ssg --outDir dist-ssg",
+    "build:ssr": "tsx packages/cli/src/index.ts build --entry examples/fullstack-v3/app.mtrx --mode ssr --outDir dist-ssr",
+    "lsp": "tsx packages/vscode-mtrx/src/lsp.ts",
+    "install:vscode": "node packages/vscode-mtrx/install.mjs",
+    "pack:vscode": "cd packages/vscode-mtrx && npx -y @vscode/vsce package --no-dependencies",
+    "check": "tsx packages/cli/src/index.ts check",
+    "fmt": "tsx packages/cli/src/index.ts fmt",
+    "mtrx:check": "tsx packages/cli/src/index.ts check",
+    "convert": "tsx packages/cli/src/index.ts convert",
+    "convert:vue": "tsx packages/cli/src/index.ts convert",
+    "convert:react": "tsx packages/cli/src/index.ts convert",
+    "bench": "tsx packages/compiler/src/benchmark.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "gpt-tokenizer": "^2.9.0",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "entry": "examples/mobile-app/app.mtrx",
+  "outDir": "dist",
+  "mode": "pwa",
+  "title": "MTRX Flow — Mobile PWA",
+  "port": 4173,
+  "inline": false,
+  "strictTypeCheck": true,
+  "pwa": {
+    "shortName": "MTRX Flow",
+    "description": "Application mobile financière & budget ultra-rapide écrite en MTRX (0 Virtual DOM)",
+    "themeColor": "#6366f1",
+    "backgroundColor": "#090d16",
+    "display": "standalone",
+    "orientation": "portrait",
+    "cacheStrategy": "stale-while-revalidate"
+  }
+}

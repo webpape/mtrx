@@ -1,0 +1,89 @@
+// Types, composants partagés et données de démonstration
+T Status="Payée"|"En cours"|"En attente"|"Annulée"
+T Tier="Enterprise"|"Pro"|"Starter"
+T Product="Suite M3 Enterprise"|"API IA & Edge Bundle"|"Licence Design System"|"Pack Analytics Pro"
+T Order{id:str,client:str,email:str,product:str,amount:num,status:str,date:str,channel:str,notes:str}
+T Customer{id:str,name:str,company:str,email:str,tier:str,ltv:num,orders:num,status:str,joined:str}
+T ApiLog{id:num,method:str,endpoint:str,status:num,ms:num,time:str,summary:str}
+T ChartPoint{label:str,rev:num,orders:num,pct:num}
+T Activity{id:num,icon:str,title:str,sub:str,tag:str}
+
+C PageHead(eyebrow:str,title:str,sub:str){
+   [.app-page-head .m3-label-sm"{eyebrow}" .m3-headline-md"{title}" .m3-body-md"{sub}"]
+}
+C Kpi(icon:str,tag:str,label:str,val:str,sub:str,to:str){
+   [M3.card.elevated.app-kpi-card(nav(to))
+      [.between .app-kpi-ico"{icon}" .pill.acc"{tag}"]
+      .m3-label-sm"{label}" .app-kpi-val"{val}" .muted"{sub}"
+   ]
+}
+C Err(){
+   ?($apiErr){[.app-err-box "{$apiErr}" !(~apiFail=0;syncOrdersApi())"ic:sync Réessayer"]}
+}
+C Swatches(){
+   [.row ([["Violet","#6750a4"],["Teal","#006a6a"],["Rose","#be185d"],["Emerald","#15803d"],["Amber","#c2410c"],["Blue","#2563eb"]])|*{button.app-swatch["--s:"+it[1]][aria-label=it[0]]@($seedHex=it[1];toast("Thème M3E : "+it[0]))}]
+}
+
+fn seedOrders() => Order[
+   ["CMD-2401", "Sophie Laurent", "sophie@atelier-nord.fr", "Suite M3 Enterprise", 2490, "Payée", "2026-12-15", "Web Direct", "Déploiement multi-équipes Q4"],
+   ["CMD-2402", "Marc-Antoine Roy", "ma.roy@quebeccloud.ca", "Pack Analytics Pro", 890, "En cours", "2026-12-14", "Partenaire", "Migration DataGrid en cours"],
+   ["CMD-2403", "Clara Moreau", "clara@studio-kinetik.io", "Licence Design System", 1250, "Payée", "2026-12-14", "Web Direct", "Inclut tokens OKLCH personnalisés"],
+   ["CMD-2404", "Youssef Benali", "y.benali@nexatech.ma", "Suite M3 Enterprise", 3200, "En attente", "2026-12-13", "Sales", "Bon de commande reçu, paiement SEPA"],
+   ["CMD-2405", "Émilie Tremblay", "emilie@boreal-ai.ca", "API IA & Edge Bundle", 1680, "Payée", "2026-12-12", "Web Direct", "Quota 10M tokens/mois activé"],
+   ["CMD-2406", "Lucas Bernard", "lucas@finpulse.ch", "Pack Analytics Pro", 740, "Annulée", "2026-12-11", "Mobile App", "Reporté au trimestre prochain"],
+   ["CMD-2407", "Nadia Ouellet", "nadia@velox-retail.fr", "Suite M3 Enterprise", 2850, "Payée", "2026-12-10", "Sales", "Onboarding terminé avec succès"],
+   ["CMD-2408", "Thomas Petit", "t.petit@helio-energy.eu", "API IA & Edge Bundle", 1420, "En cours", "2026-12-09", "Partenaire", "Intégration SSO en validation"],
+   ["CMD-2409", "Camille Gagnon", "camille@lumen-health.ca", "Licence Design System", 980, "Payée", "2026-12-08", "Web Direct", "Renouvellement annuel automatique"],
+   ["CMD-2410", "Karim Haddad", "karim@orbit-logistics.fr", "Suite M3 Enterprise", 4100, "Payée", "2026-12-07", "Sales", "Compte stratégique 50 sièges"],
+   ["CMD-2411", "Léa Mercier", "lea@pixelcraft.be", "Pack Analytics Pro", 620, "En attente", "2026-12-06", "Mobile App", "Validation comptable en cours"],
+   ["CMD-2412", "Antoine Lefèvre", "antoine@solaris-saas.io", "API IA & Edge Bundle", 1950, "Payée", "2026-12-05", "Web Direct", "Upgrade plan haute disponibilité"]
+]
+
+fn seedCustomers() => Customer[
+   ["CLI-101", "Sophie Laurent", "Atelier Nord", "sophie@atelier-nord.fr", "Enterprise", 14800, 6, "Actif", "2025-03-12"],
+   ["CLI-102", "Marc-Antoine Roy", "QuébecCloud", "ma.roy@quebeccloud.ca", "Pro", 5340, 4, "Actif", "2025-06-18"],
+   ["CLI-103", "Clara Moreau", "Studio Kinetik", "clara@studio-kinetik.io", "Pro", 6120, 5, "Actif", "2025-04-02"],
+   ["CLI-104", "Youssef Benali", "NexaTech", "y.benali@nexatech.ma", "Enterprise", 18400, 7, "Onboarding", "2026-01-20"],
+   ["CLI-105", "Émilie Tremblay", "Boréal AI", "emilie@boreal-ai.ca", "Enterprise", 11250, 5, "Actif", "2025-09-08"],
+   ["CLI-106", "Lucas Bernard", "FinPulse SA", "lucas@finpulse.ch", "Starter", 1890, 2, "À risque", "2026-04-14"],
+   ["CLI-107", "Nadia Ouellet", "Velox Retail", "nadia@velox-retail.fr", "Enterprise", 16900, 8, "Actif", "2024-11-30"],
+   ["CLI-108", "Karim Haddad", "Orbit Logistics", "karim@orbit-logistics.fr", "Enterprise", 22400, 9, "Actif", "2024-08-19"]
+]
+
+fn seedActivity() => Activity[
+   [1, "ic:wallet", "Commande CMD-2401 encaissée", "Atelier Nord • Suite M3 Enterprise (2 490 €)", "Payée"],
+   [2, "ic:bolt", "Sync Mock API réussie", "GET /api/orders • 12 enregistrements (200 OK)", "API"],
+   [3, "ic:users", "Nouveau compte Enterprise", "Orbit Logistics passé à 50 sièges actifs", "CRM"],
+   [4, "ic:chart", "Export rapport mensuel prêt", "Prévisions Q1 2027 calculées automatiquement", "Analytique"]
+]
+
+fn chartSeriesFor(period: str): ChartPoint[] {
+   if (period === "7j") {
+      return ChartPoint[
+         ["Lun", 2840, 5, 58],
+         ["Mar", 3420, 7, 70],
+         ["Mer", 2950, 6, 61],
+         ["Jeu", 4680, 9, 96],
+         ["Ven", 4890, 10, 100],
+         ["Sam", 2150, 4, 44],
+         ["Dim", 1980, 3, 40]
+      ];
+   }
+   if (period === "12m") {
+      return ChartPoint[
+         ["T1", 38400, 42, 62],
+         ["T2", 46200, 54, 74],
+         ["T3", 53800, 63, 86],
+         ["T4", 62450, 78, 100]
+      ];
+   }
+   return ChartPoint[
+      ["S1", 4950, 9, 66],
+      ["S2", 6120, 11, 82],
+      ["S3", 5480, 10, 73],
+      ["S4", 7480, 14, 100]
+   ];
+}
+
+fn fmtEur(v:num) => Math.round(v).toLocaleString("fr-FR")+" €"
+fn tone(s:str) => ({"Payée":"ok",Actif:"ok","En cours":"acc",Onboarding:"acc",Enterprise:"acc","En attente":"warn","Annulée":"err","À risque":"err"} as Record<str,str>)[s]??""

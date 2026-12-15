@@ -1,0 +1,58 @@
+:root[data-theme="1"] {
+  --bg: #090d16;
+  --fg: #f1f5f9;
+  --c: #1e293b;
+}
+:root[data-theme="0"] {
+  --bg: #f8fafc;
+  --fg: #0f172a;
+  --c: #fff;
+}
+.pulse-layout {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-areas: "h" "m" "f";
+  grid-template-rows: auto 1fr auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+.pulse-header {
+  grid-area: h;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--c);
+}
+.pulse-main {
+  grid-area: m;
+  padding: 16px;
+}
+.pulse-footer {
+  grid-area: f;
+  padding: 12px 16px;
+  text-align: center;
+}
+.pulse-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card {
+  background: var(--c);
+  border-radius: 12px;
+  padding: 14px;
+}
+.pulse-skeleton {
+  height: 64px;
+  border-radius: 12px;
+  background: var(--c);
+  animation: pulse 1.2s infinite;
+}
+.pulse-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-radius: 12px;
+}

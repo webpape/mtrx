@@ -1,0 +1,18 @@
+{
+  "entry": "examples/mobile-app/app.mtrx",
+  "outDir": "dist",
+  "mode": "pwa",
+  "title": "Mon App MTRX",
+  "port": 4173,
+  "inline": false,
+  "strictTypeCheck": true,
+  "pwa": {
+    "shortName": "MTRX App",
+    "description": "Application mobile ultra-rapide compilée avec MTRX",
+    "themeColor": "#6366f1",
+    "backgroundColor": "#090d16",
+    "display": "standalone",
+    "orientation": "portrait",
+    "cacheStrategy": "stale-while-revalidate"
+  }
+}

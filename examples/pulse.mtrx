@@ -1,0 +1,5 @@
+@1{bg:#090d16,fg:#f1f5f9,c:#1e293b}@0{bg:#f8fafc,fg:#0f172a,c:#fff}
+[H L"PULSE" ⌨$0:"Rechercher..." ⚡~1↗:root"◑"]
+[M $0|⏱3⇢0|?⏳◌3⚠↻✓*§]
+[F "v2.0"]
+0:"https://api.example.com/items?q=$0" §:{article.card>h3:.title}

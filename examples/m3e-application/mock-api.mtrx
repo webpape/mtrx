@@ -1,0 +1,86 @@
+// Routes servies en dev et SSR ; hors ligne, call() simule latence, pannes 500 et journal
+api GET /api/health<any> => { return {ok:true,service:"m3e-application",ts:Date.now()}; }
+api GET /api/orders<any> => { return {ok:true,count:12,syncedAt:Date.now()}; }
+api POST /api/orders<any> => { return {ok:true,id:"CMD-"+Math.floor(2500+Math.random()*500),payload:req.body}; }
+api GET /api/customers<any> => { return {ok:true,count:8,syncedAt:Date.now()}; }
+
+fn log(method:str,endpoint:str,status:num,ms:num,summary:str) => $apiLogs=[{id:Date.now()+Math.random(),method,endpoint,status,ms,time:new Date().toTimeString().slice(0,8),summary},...$apiLogs].slice(0,30)
+fn act(icon:str,title:str,sub:str,tag:str) => $activity=[{id:Date.now(),icon,title,sub,tag},...$activity].slice(0,8)
+afn call(method:str,endpoint:str,summary:str,status:num=200) {
+   if ($apiLatency > 0) await wait($apiLatency);
+   if (~apiFail) {
+      $apiErr = "Erreur API simulée (HTTP 500) sur " + method + " " + endpoint;
+      log(method, endpoint, 500, $apiLatency, "Échec simulé (mode panne actif)");
+      toast("Erreur 500 : " + endpoint);
+      return false;
+   }
+   $apiErr = "";
+   log(method, endpoint, status, $apiLatency, summary);
+   return true;
+}
+
+afn syncOrdersApi() {
+   ~loadingOrders = 1;
+   const ok = await call("GET", "/api/orders", $orders.length + " commandes synchronisées");
+   ~loadingOrders = 0;
+   if (!ok) return;
+   act("ic:sync", "Synchronisation Commandes", $orders.length + " lignes vérifiées", "API");
+   toast("Commandes synchronisées (" + $orders.length + ")");
+}
+afn syncCustomersApi() {
+   ~loadingCust = 1;
+   const ok = await call("GET", "/api/customers", $customers.length + " clients synchronisés");
+   ~loadingCust = 0;
+   if (!ok) return;
+   act("ic:sync", "Synchronisation CRM", $customers.length + " fiches clients à jour", "CRM");
+   toast("CRM synchronisé (" + $customers.length + " clients)");
+}
+afn loadChartPeriod(period:str) {
+   $chartPeriod = period; ~loadingChart = 1;
+   if (await call("GET", "/api/analytics?period=" + period, "Série " + period + " chargée")) $chartData = chartSeriesFor(period);
+   ~loadingChart = 0;
+}
+afn pingHealthApi() {
+   if (await call("GET", "/api/health", "Service opérationnel")) toast("API /api/health : 200 OK");
+}
+afn submitNewOrder() {
+   const amount = +$ordAmount;
+   ~ordTouched = 1;
+   if (!valid("$ordClient") || !valid("$ordEmail")) return toast("Complétez le client (min 3 car.) et un email valide");
+   if (!(amount > 0)) return toast("Indiquez un montant supérieur à 0 €");
+   const id = "CMD-" + (2413 + $orders.length);
+   if (!await call("POST", "/api/orders", "Création " + id, 201)) return;
+   $orders = [{ id, client: $ordClient.trim(), email: $ordEmail.trim(), product: $ordProduct, amount, status: $ordNewStatus, date: new Date().toISOString().slice(0, 10), channel: "Web Direct", notes: $ordNotes.trim() || "Créée via m3e-application" }, ...$orders];
+   act("ic:orders", "Nouvelle commande " + id, $ordClient + " • " + fmtEur(amount), $ordNewStatus);
+   $ordClient = ""; $ordEmail = ""; $ordAmount = "1290"; $ordNotes = ""; ~ordTouched = 0; ~sheetOrder = 0;
+   toast("Commande " + id + " créée");
+}
+afn setStatus(ids:str[],status:str) {
+   if (!await call("PATCH", "/api/orders", ids.length + " commande(s) → " + status)) return;
+   $orders = up($orders, ids, { status }); $selectedIds = [];
+   act("ic:check", "Statut modifié", ids.join(", "), status);
+   toast(ids.length + " commande(s) : " + status);
+}
+afn deleteOrders(ids:str[]) {
+   if (!await call("DELETE", "/api/orders", ids.length + " commande(s) supprimée(s)")) return;
+   $orders = rm($orders, ids); $selectedIds = [];
+   if (ids.includes($selOrderId)) ~sideOpen = 0;
+   act("ic:trash", "Commande supprimée", ids.join(", "), "Système");
+   toast(ids.length + " commande(s) supprimée(s)");
+}
+afn submitNewCustomer() {
+   ~custTouched = 1;
+   if (!valid("$custName") || !valid("$custEmail")) return toast("Nom (min 3 car.) et email valide requis");
+   const id = "CLI-" + (109 + $customers.length), name = $custName.trim(), company = $custCompany.trim() || "Indépendant";
+   if (!await call("POST", "/api/customers", "Création client " + id, 201)) return;
+   $customers = [{ id, name, company, email: $custEmail.trim(), tier: $custNewTier, ltv: $custNewTier === "Enterprise" ? 12000 : $custNewTier === "Pro" ? 3600 : 960, orders: 1, status: "Onboarding", joined: new Date().toISOString().slice(0, 10) }, ...$customers];
+   act("ic:userplus", "Nouveau client CRM", name + " (" + company + ")", "CRM");
+   $custName = ""; $custCompany = ""; $custEmail = ""; ~custTouched = 0; ~dlgCustomer = 0;
+   toast("Client " + name + " ajouté");
+}
+afn upgrade(id:str) {
+   if (!await call("PATCH", "/api/customers/" + id, "Plan → Enterprise")) return;
+   $customers = up($customers, id, c => ({ tier: "Enterprise", status: "Actif", ltv: c.ltv + 2400 }));
+   act("ic:trend", "Upgrade client " + id, "Plan passé en Enterprise", "CRM");
+   toast("Client passé au plan Enterprise");
+}

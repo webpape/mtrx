@@ -1,0 +1,94 @@
+use m3e{seed:#006a6a}
+use "./ui-kit.mtrx"
+
+css{
+   .note{display:flex;flex-direction:column;gap:14px;min-height:172px;padding:20px;border-radius:24px;background:$md-surface-container-low;border:1px solid $md-outline-variant;transition:border-radius 260ms $md-spring-default,background-color 180ms}
+   .note:hover{border-radius:36px 24px 36px 24px;background:$md-surface-container}
+   .note h3{margin:0;font:700 1.25rem/1.25 $md-font-brand;letter-spacing:-.015em;text-wrap:balance}
+   .note .tag{align-self:flex-start;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:700;background:$md-secondary-container;color:$md-on-secondary-container}
+   .note .tag.Design{background:$md-tertiary-container;color:$md-on-tertiary-container}
+   .note .tag.Backend{background:$md-primary-container;color:$md-on-primary-container}
+   .note-foot{display:flex;align-items:center;gap:10px;margin-top:auto}
+   .note-foot small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem;color:$muted}
+   .note-del{width:40px;min-height:40px;padding:0;border-color:transparent;background:none;color:$muted}
+   .note-del:hover{background:$md-error-container;color:$md-on-error-container}
+   .api-line{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;background:$md-surface-container-high;font:500 .92rem ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto}
+   .api-line b{padding:3px 10px;border-radius:8px;background:$md-primary;color:$md-on-primary;font-size:.8rem}
+}
+
+// Persistance réactive en 1 opérateur (@local, @url, @idb) + Validation de schéma intégrée
+~1@local("v3-dark")=1
+$0@url("q")=""
+$1: str[req,min=3,max=60] = ""
+$2: str[req,email] = ""
+$3="Produit"
+$4@local("v3-notes"): Note[] = [
+   { id: 1, title: "Lancer MTRX v3 Full-Stack", email: "team@mtrx.dev", tag: "Produit" },
+   { id: 2, title: "Tree-shaking M3 Expressive", email: "ui@mtrx.dev", tag: "Design" }
+]
+$5@idb("v3-draft")=""
+
+// Routes Backend co-localisées (servies en HMR dev ET en production SSR/Edge, jamais exposées dans app.js)
+ts{
+   const SERVER_NOTES: Note[] = [
+      { id: 101, title: "API Note #1 (SSR + Edge)", email: "api@mtrx.dev", tag: "Backend" },
+      { id: 102, title: "Zéro désynchronisation client/serveur", email: "dev@mtrx.dev", tag: "Produit" }
+   ];
+}
+api GET /api/notes<Note[]> => {
+   const q = (req.query.q || "").toLowerCase();
+   return SERVER_NOTES.filter(n => !q || n.title.toLowerCase().includes(q));
+}
+api POST /api/notes<Note> => {
+   const created: Note = {
+      id: Date.now(),
+      title: String(req.body?.title || "Sans titre"),
+      email: String(req.body?.email || "user@mtrx.dev"),
+      tag: String(req.body?.tag || "Produit")
+   };
+   SERVER_NOTES.unshift(created);
+   return created;
+}
+
+// Logique client typée avec validation `validAll()` + appel API co-localisé
+afn saveNote() {
+   if (!validAll()) return toast("Corrigez les champs invalides");
+   const item: Note = { id: Date.now(), title: $1.trim(), email: $2.trim(), tag: $3 };
+   $4 = [item, ...$4];
+   try {
+      await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
+   } catch {}
+   $1 = ""; $2 = ""; ~2 = 0; toast("Note enregistrée & synchronisée");
+}
+
+[H L"MTRX v3 Full-Stack" !.primary.pill~2(1)"ic:plus Note" !~1->:root"◑"]
+
+[V/home
+   <SectionHeader("Architecture MTRX v3.0", "Vos notes restent sur cet appareil et se synchronisent avec l'API.")>
+   [.grid2
+      <KpiCard("Notes locales", String($4.length))>
+      <KpiCard("Auteurs", String(new Set($4.map(n => n.email)).size))>
+   ]
+   I$0#search:"Rechercher une note"
+   [.tiles $4|f(has(it.title,$0))|*{article.note>span.tag[it.tag]:.tag+h3:.title+(.note-foot>.av[hue(it.email)]:.(ini(it.email))+small:.email+button.mtrx-btn.icon.note-del@($4=rm($4,it.id);toast("Note supprimée")):"ic:trash Supprimer la note")}:"Aucune note ne correspond. Ajoutez-en une avec le bouton Note."]
+]
+
+[V/api
+   <SectionHeader("Notes du serveur", "Servies par une route définie dans ce même fichier .mtrx.")>
+   html{<div class="api-line"><b>GET</b><span>/api/notes?q={$0}</span></div>}
+   [.tiles $0|^2>>0|?L2E*#2]
+]
+
+[N >/home"ic:note Notes" >/api"ic:server API Live"]
+
+[B~2"Nouvelle note"
+   I$1:"Titre (min 3 car.)"
+   I$2#email:"Email auteur"
+   C$3[Tag]
+   M3.btn.filled(saveNote())"Enregistrer"
+]
+
+[K$9]
+
+0<Note[]>:"/api/notes?q=$0"
+#2:{article.note>(span.tag[it.tag]:.tag+h3:.title+(.note-foot>(.av[hue(it.email)]:.(ini(it.email))+small:.email)))}

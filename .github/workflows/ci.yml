@@ -1,0 +1,42 @@
+name: CI — Typecheck, Tests & MTRX Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: TypeScript strict check
+        run: yarn typecheck
+
+      - name: MTRX compiler check on examples
+        run: |
+          yarn mtrx:check --entry examples/m3e-application/app.mtrx
+          yarn mtrx:check --entry examples/m3e-showcase/app.mtrx
+          yarn mtrx:check --entry examples/fullstack-v3/app.mtrx
+
+      - name: Run Vitest unit & E2E suite
+        run: yarn test
+
+      - name: Verify production PWA build
+        run: yarn build:m3e-app

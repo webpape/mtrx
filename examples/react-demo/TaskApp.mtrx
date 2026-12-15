@@ -1,0 +1,36 @@
+@1{bg:#16181d,fg:#f6f7f9,c:#23272f,acc:#61dafb,acc-fg:#0b2731}
+@0{bg:#f3f5f7,fg:#23272f,c:#fff,acc:#087ea4,acc-fg:#fff}
+css{.tx{justify-content:flex-start}.tx h4{flex:1}.tx::before{content:"";width:24px;height:24px;flex-shrink:0;border-radius:50%;border:2px solid $border;transition:background-color 0.2s,border-color 0.2s,box-shadow 0.2s}.tx:hover::before{border-color:$acc}.tx.done::before{border-color:$acc;background-color:$acc;box-shadow:inset 0 0 0 5px $c}.tx.done h4{color:$muted;font-weight:500;text-decoration:line-through}}
+@w>=768{.mtrx-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+@h<=580{header.mtrx-h{padding:6px 12px}}
+
+T Task{id:num,title:str,done:bool}
+T FilterMode="all"|"active"|"done"
+
+$query=""; $newTitle=""; ~isDark=1
+$filter:FilterMode="all"
+$tasks:Task[]=Task[
+   [1,"Créer le compilateur MTRX",true],
+   [2,"Convertir React TSX en MTRX",false],
+   [3,"Tester le build PWA",false]
+]
+=$remaining=(cnt($tasks,t=>!t.done))
+=$visibleTasks=($tasks.filter(t=>($filter==="all"||($filter==="active"&&!t.done)||($filter==="done"&&t.done))&&has(t.title,$query)))
+
+fn addTask(){
+   const title = $newTitle.trim();
+   if (!title) return;
+   $tasks = [{ id: Date.now(), title, done: false }, ...$tasks];
+   $newTitle = "";
+}
+fn toggleTask(id:num)=>$tasks=up($tasks,id,t=>({done:!t.done}))
+fn removeTask(id:num)=>$tasks=rm($tasks,id)
+
+[H L"React → MTRX Tasks" .badge"{$remaining} restantes" !~isDark->:root"◑"]
+[M
+   [.row I$newTitle:"Nouvelle tâche..." !.primary(addTask())"Ajouter"]
+   I$query#search:"Filtrer..."
+   C$filter["all":"Toutes","active":"Actives","done":"Faites"]
+   $visibleTasks|*{article.tx[it.done&&"done"]@(toggleTask(it.id))>h4:.title+button.mtrx-btn.danger@(removeTask(it.id)):"✕"}:"Aucune tâche correspondante."
+]
+[F "Converti depuis React + TypeScript"]

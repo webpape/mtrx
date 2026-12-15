@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "baseUrl": ".",
+    "paths": {
+      "@mtrx/compiler": ["packages/compiler/src/index.ts"],
+      "@mtrx/cli": ["packages/cli/src/index.ts"],
+      "@mtrx/converter": ["packages/converter/src/index.ts"],
+      "@mtrx/m3-expressive": ["packages/m3-expressive/src/index.ts"],
+      "vite-plugin-mtrx": ["packages/vite-plugin/src/index.ts"]
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "benchmarks/**/*.ts",
+    "benchmarks/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "benchmarks/react-ts/**"
+  ]
+}

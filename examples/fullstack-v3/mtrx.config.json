@@ -1,0 +1,9 @@
+{
+  "title": "MTRX v3 Full-Stack, notes d'équipe",
+  "pwa": {
+    "shortName": "Notes",
+    "description": "Notes d'équipe : persistance, validation et API dans un seul langage.",
+    "themeColor": "#006a6a",
+    "backgroundColor": "#101414"
+  }
+}

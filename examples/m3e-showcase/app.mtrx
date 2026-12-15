@@ -1,0 +1,195 @@
+use m3e{seed:#6750a4,all:true}
+
+css{
+   .mtrx-g.m3-demo-row{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+   .mtrx-g.m3-nowrap{flex-wrap:nowrap;gap:16px}
+   .mtrx-g.m3-grow{flex:1;min-width:0;gap:8px}
+   .mtrx-g.m3-card-head{gap:4px}
+   .mtrx-g.m3-card-foot{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:4px}
+   .mtrx-g.m3-split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+   .m3-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}
+   .m3-cols>m3-card{padding:24px;gap:18px}
+
+   /* Hero : aplat tonal + formes Expressive qui tournent lentement */
+   .m3-hero-card{position:relative;overflow:hidden;padding:28px 26px 26px;gap:12px;border-radius:36px;background:$md-primary-container;color:$md-on-primary-container}
+   .m3-hero-card>*{position:relative;z-index:1}
+   .m3-hero-card .m3-label-sm,.m3-hero-card .m3-body-md{color:inherit}
+   .m3-hero-card .m3-body-md{max-width:46ch;font-size:1rem}
+   .m3-hero-card .m3-display-sm{font-size:clamp(2.1rem,6vw,3.5rem);line-height:1.04;max-width:11ch;text-wrap:balance}
+   .m3-art{position:absolute;z-index:0;inset:0;pointer-events:none}
+   .m3-art svg{position:absolute;overflow:visible}
+   .m3-art path{transform-origin:50px 50px;animation:m3Spin 40s linear infinite}
+   .m3-art .a1{width:290px;right:-70px;top:-60px;fill:color-mix(in oklch,$md-primary 34%,$md-primary-container)}
+   .m3-art .a2{display:none;width:170px;right:215px;bottom:-46px;fill:$md-tertiary}.a2 path{animation-direction:reverse}
+   .m3-art .a3{display:none;width:104px;right:70px;bottom:34px;fill:$md-primary}.a3 path{animation-duration:24s}
+   @keyframes m3Spin{to{transform:rotate(360deg)}}
+
+   .m3-swatch-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-top:14px}
+   .m3-swatch-bar .m3-label-sm{flex-basis:100%}
+   .m3-swatch{width:44px;height:44px;border-radius:50%;border:3px solid color-mix(in srgb,$md-on-primary-container 30%,transparent);cursor:pointer;transition:border-radius 260ms $md-spring-default,transform 200ms $md-spring-fast}
+   .m3-swatch:hover{border-radius:14px}
+   .m3-swatch:active{transform:scale(.88)}
+   .m3-swatch:focus-visible{outline-color:$md-on-primary-container}
+   .m3-toolbar-wrap{display:flex;justify-content:center;padding:4px 0}
+
+   /* Carousel : chaque carte porte une forme et un role tonal differents */
+   m3-carousel{gap:14px}
+   m3-carousel>m3-card{flex-basis:min(330px,80vw);min-height:310px;padding:24px;gap:6px;justify-content:flex-end;position:relative;overflow:hidden;border-radius:36px}
+   m3-carousel>m3-card .m3-body-md,m3-carousel>m3-card .m3-label-sm{color:inherit}
+   m3-carousel>m3-card:nth-child(1){background:$md-primary-container;color:$md-on-primary-container}
+   m3-carousel>m3-card:nth-child(2){background:$md-tertiary-container;color:$md-on-tertiary-container}
+   m3-carousel>m3-card:nth-child(3){background:$md-secondary-container;color:$md-on-secondary-container}
+   .m3-shape{position:absolute;top:22px;left:22px;width:128px;height:128px;fill:$md-primary}
+   m3-card:nth-child(2) .m3-shape{fill:$md-tertiary}m3-card:nth-child(3) .m3-shape{fill:$md-secondary}
+   .m3-shape path{transform-origin:50px 50px;transition:transform 700ms $md-spring-slow}
+   m3-card:hover .m3-shape path{transform:rotate(90deg)}
+}
+@w>=768{
+   .m3-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+   .m3-hero-card{padding:40px 40px 36px}
+   .m3-art .a1{width:420px;right:-60px;top:-70px}
+   .m3-art .a2,.m3-art .a3{display:block}
+}
+@h<580{.m3-hero-card .m3-display-sm{font-size:1.6rem}.m3-hero-card{padding:18px 22px}}
+
+~dark=1; $prog=68; $proj="Design System"; $tab="0"; $dt="2026-12-15"; $tm="14:30";
+fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
+
+[H !.icon.ghost~drw(1)"ic:menu Ouvrir le menu" L"M3 Expressive" !.icon.ghost~side(1)"ic:sidebar Ouvrir l'inspecteur" !~dark->:root"◑"]
+
+[V/actions
+   [M3.card.hero
+      [.m3-art M3.shape.cookie.a1 M3.shape.clover.a2 M3.shape.flower.a3]
+      .m3-label-sm"Google Material 3 Expressive • MTRX"
+      .m3-display-sm"37 Web Components Natifs"
+      .m3-body-md"Choisissez une couleur : toute l'interface se recalcule en direct, sans Virtual DOM."
+      html{<div class="m3-swatch-bar"><span class="m3-label-sm">Thème dynamique</span><button class="m3-swatch" style="background:#6750a4" aria-label="Violet" @click="pickSeed('#6750a4','Violet')"></button><button class="m3-swatch" style="background:#006a6a" aria-label="Teal" @click="pickSeed('#006a6a','Teal')"></button><button class="m3-swatch" style="background:#be185d" aria-label="Rose" @click="pickSeed('#be185d','Rose')"></button><button class="m3-swatch" style="background:#15803d" aria-label="Emerald" @click="pickSeed('#15803d','Emerald')"></button><button class="m3-swatch" style="background:#c2410c" aria-label="Amber" @click="pickSeed('#c2410c','Amber')"></button><button class="m3-swatch" style="background:#2563eb" aria-label="Blue" @click="pickSeed('#2563eb','Blue')"></button></div>}
+   ]
+
+   M3.banner("Mode adaptatif : "+$bp.toUpperCase()+" ("+$vw+"×"+$vh+"px)",~side=1)"Ouvrir Side Sheet"
+
+   [G.m3-cols
+      [M3.card.elevated
+         [G.m3-card-head
+            .m3-title-lg"Boutons & Shape Morph"
+            .m3-body-md"Variantes tactiles avec morphing des coins au clic."
+         ]
+         [G.m3-demo-row
+            M3.btn.filled(toast("Filled"))"ic:check Filled"
+            M3.btn.tonal(toast("Tonal"))"Tonal"
+            M3.btn.elevated(toast("Elevated"))"Elevated"
+            M3.btn.outlined(toast("Outlined"))"Outlined"
+            M3.btn.text"Text"
+         ]
+         M3.div
+         [G.m3-demo-row
+            M3.split(toast("Publié"),toast($ev.detail.value))"ic:send Publier"["Planifier","Brouillon","Exporter PWA"]
+            M3.ibtn.tonal.toggle.selected(toast($ev.detail.selected?"Ajouté aux favoris":"Retiré"))"ic:heart Favori"
+            [M3.tip"Infobulle M3 Expressive" M3.ibtn.outlined"ic:info Info"]
+         ]
+         [G.m3-card-foot
+            .m3-label-sm"Vue active"
+            [M3.group(toast("Alignement: "+$ev.detail.value))
+               M3.btn.tonal.selected"Jour" M3.btn.tonal"Semaine" M3.btn.tonal"Mois"
+            ]
+         ]
+      ]
+
+      [M3.card.filled
+         [G.m3-card-head
+            .m3-title-lg"Loading Morph & Wavy Progress"
+            .m3-body-md"Indicateurs animés synchronisés en direct au signal."
+         ]
+         [G.m3-demo-row.m3-nowrap
+            M3.load
+            [G.m3-grow =.m3-label-lg("Wavy Progress ("+$prog+"%)") M3.prog.wavy($prog)]
+         ]
+         M3.prog($prog)
+         M3.slider$prog(0..100)"Progression interactive"
+         M3.div
+         [G.m3-card-foot
+            M3.fab.primary(~sheet=1)"ic:plus Bottom Sheet"
+            M3.fabm(toast($ev.detail.value);if($ev.detail.value==="Ouvrir Dialog")~dlg=1)"ic:sparkles"["Nouveau projet","Importer Vue/React","Ouvrir Dialog"]
+         ]
+      ]
+   ]
+
+   [G.m3-toolbar-wrap
+      [M3.toolbar.vibrant
+         M3.ibtn(toast("Édition"))"ic:edit Éditer"
+         M3.ibtn(toast("Copié"))"ic:copy Copier"
+         M3.btn.filled.sm(~dlg=1)"Dialogue"
+         M3.menu(toast($ev.detail.value))"Plus ▾"["Dupliquer","Partager","Exporter"]
+      ]
+   ]
+]
+
+[V/inputs
+   M3.search$q"Rechercher un composant M3E..."
+   [G.m3-cols
+      [M3.card.outlined
+         [G.m3-card-head
+            .m3-title-lg"Champs & Sélecteurs"
+            .m3-body-md"Text fields flottants, sélecteur et date/heure natifs."
+         ]
+         M3.tf.outlined$proj"Nom du projet""Champ outlined avec label flottant"
+         M3.tf.filled"Email""Variante filled M3"
+         M3.sel(toast("Build: "+$ev.target.value))["PWA Installable","SPA Ultra-léger","Bundle Inline"]"Mode de build"
+         [G.m3-split2 M3.date$dt"Date" M3.time$tm"Heure"]
+      ]
+      [M3.card.elevated
+         [G.m3-card-head
+            .m3-title-lg"Sélection Expressive"
+            .m3-body-md"Interrupteurs, cases, radios et filter chips."
+         ]
+         M3.sw.checked(toast($ev.detail.checked?"Activé":"Désactivé"))"Couleur dynamique OKLCH"
+         M3.sw"Physique à ressorts"
+         M3.div.inset
+         [G.m3-demo-row M3.cb.checked"TypeScript strict" M3.cb.ind"Mode hybride"]
+         [G.m3-demo-row M3.radio.checked("density","expressive")"Expressive" M3.radio("density","compact")"Compact"]
+         [G.m3-demo-row M3.chip.selected"Mobile" M3.chip.selected"PWA" M3.chip"Desktop" M3.chip"Zero VDOM"]
+      ]
+   ]
+]
+
+[V/layout
+   M3.tabs$tab["Carousel","Listes","Badges"]
+   ?($tab==="0"){
+      [M3.carousel
+         [M3.card.filled(toast("Carte 1"))
+            M3.shape.cookie.m3-shape
+            .m3-headline-sm"Morphing Fluide" .m3-body-md"Coins animés sur pression & sélection."]
+         [M3.card.filled(toast("Carte 2"))
+            M3.shape.clover.m3-shape
+            .m3-headline-sm"Dynamic Tones" .m3-body-md"Palette complète dérivée de --md-seed."]
+         [M3.card.filled(toast("Carte 3"))
+            M3.shape.flower.m3-shape
+            .m3-headline-sm"Spring Physics" .m3-body-md"Courbes à ressort naturelles et rapides."]
+      ]
+   }
+   ?($tab==="1"){
+      [M3.list
+         M3.li("ic:sidebar","Navigation Drawer","Glissement tactile scroll-snap","Actif")
+         M3.li("ic:layers","Bottom Sheet & Side Sheet","Top-layer natif <dialog>","Actif")
+         M3.li("ic:bolt","Floating Toolbar & FAB Menu","Nouveautés Material 3 Expressive","M3E")
+      ]
+   }
+   ?($tab==="2"){
+      [M3.card.outlined
+         [G.m3-card-head
+            .m3-title-lg"Badges & Overlays Top-Layer"
+            .m3-body-md"Indicateurs de statut et fenêtres natives <dialog>."
+         ]
+         [G.m3-demo-row .m3-title-md"Notifications" M3.badge"99+" .m3-title-md"Statut live" M3.badge.dot]
+         M3.div
+         [G.m3-demo-row M3.btn.filled(~sheet=1)"Ouvrir Bottom Sheet" M3.btn.tonal(~side=1)"Ouvrir Side Sheet" M3.btn.outlined(~dlg=1)"Ouvrir Dialog"]
+      ]
+   }
+]
+
+[N >/actions"ic:sparkles Expressive" >/inputs"ic:sliders Inputs" >/layout"ic:layers Layout"]
+[D~drw"Material 3 Expressive" *N !.primary.block(~drw=0;~side=1)"Ouvrir Side Sheet"]
+[B~sheet"M3E Bottom Sheet" .muted"Glissez la poignée vers le bas pour fermer." M3.tf.outlined"Note rapide" M3.btn.filled(~sheet=0;toast("Enregistré"))"Enregistrer"]
+[O~dlg"M3 Expressive Dialog" .muted"Dialogue modal natif avec light-dismiss et confinement du scroll." [G.grid2 !~dlg(0)"Annuler" !.primary(~dlg=0;toast("Confirmé"))"Confirmer"]]
+[M3.side~side"Inspecteur M3E" .m3-body-md"Panneau latéral droit Material 3 Expressive en top-layer natif." M3.div M3.sw.checked"Inspecteur réactif" M3.btn.tonal(~side=0)"Fermer"]
+[K$msg]

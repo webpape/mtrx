@@ -1,0 +1,83 @@
+@1{bg:#090d16,fg:#f1f5f9,c:#111827,acc:#818cf8,muted:#94a3b8,border:rgba(148,163,184,0.18)}
+@0{bg:#f1f5f9,fg:#0f172a,c:#ffffff,acc:#6366f1,muted:#64748b,border:rgba(15,23,42,0.10)}
+
+css{.vp-pill{display:inline-flex;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:700;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}.ring-card{display:flex;align-items:center;gap:14px;background:var(--c);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}.ring-svg{width:64px;height:64px;flex-shrink:0;transform:rotate(-90deg)}}
+@w>=768{.mtrx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@h<580{.ring-svg{width:46px;height:46px}.ring-card{padding:10px 12px}}
+
+T Cat="Tous"|"Food"|"Tech"|"Travel"|"Home"|"Revenu"
+T Tx{id:num,title:str,cat:Cat,amt:num,date:str,ico:str}
+T Offer{id:num,title:str,cat:str,price:str,desc:str,badge:str}
+
+// Signaux nommés courts (0 token en plus vs $15/$16, fiabilité IA ×3) + Données tabulaires Tx[[...]]
+~dark=1; ~notif=1; ~off=1; $cat="Tous"; $ncat="Food"; $lim=1200; $kind="Tous"; $q=""; $eq=""; $nt=""; $na=0; $msg="";
+$sel:Tx={id:0,title:"",cat:"Food",amt:0,date:"",ico:"✨"}
+$tx:Tx[]=Tx[
+  [1,"Salaire Mensuel","Revenu",3850,"Aujourd'hui","💼"],
+  [2,"Café Torréfié","Food",-6.5,"Aujourd'hui","☕"],
+  [3,"Cloud API IA","Tech",-24,"Hier","⚡"],
+  [4,"Billet Train Express","Travel",-68,"12 déc.","🚆"],
+  [5,"Épicerie Bio","Food",-94.2,"11 déc.","🥗"],
+  [6,"Fibre Optique 1G","Home",-55,"10 déc.","🏠"]
+]
+
+=$bal=(sum($tx,t=>t.amt))
+=$spent=(sum($tx,t=>t.amt<0?-t.amt:0))
+=$inc=(sum($tx,t=>t.amt>0?t.amt:0))
+js{const IC={Food:"☕",Tech:"⚡",Travel:"✈",Home:"🏠",Revenu:"💼"},ringOff=(s,l)=>163.36*(1-pct(s,l)/100)}
+fn catSum(c:Cat)=>grp($tx.filter(t=>t.amt<0),t=>t.cat,t=>-t.amt)[c]||0
+fn openTx(it:Tx)=>($sel=it,~det=1)
+fn delTx()=>($tx=rm($tx,$sel.id),~det=0,toast("Opération supprimée"))
+fn resetDemo()=>($tx=Tx[[1,"Salaire Mensuel","Revenu",3850,"Aujourd'hui","💼"]],~rst=0,toast("Réinitialisé"))
+fn addTx(s:num){const v=Math.abs(+$na||0),t=$nt.trim()||"Opération",c:Cat=s>0?"Revenu":($ncat as Cat);if(!v)return toast("Montant invalide");$tx=[{id:Date.now(),title:t,cat:c,amt:s*v,date:"À l'instant",ico:IC[c]||"✨"},...$tx];$nt="";$na=0;~add=0;toast((s>0?"+":"-")+v+" $ • "+t)}
+fn addOffer(o:Offer){const c:Cat=(IC[o.cat]?o.cat:"Tech") as Cat;$tx=[{id:Date.now(),title:o.title,cat:c,amt:-(parseFloat(o.price)||15),date:"Explorer",ico:IC[c]},...$tx];toast("Ajouté: "+o.title)}
+afn syncBudget(){toast("Sync...");await new Promise(r=>setTimeout(r,120));toast("Synchronisé ("+$tx.length+" ops)")}
+
+// Plancher ASCII IA (! I C S R P ^ >> f #) + Réutilisation *N dans le Drawer
+[H !.icon.ghost~drw(1)"☰" L"MTRX Flow" !.icon.ghost~flt(1)"⫶" !~dark->:root"◑"]
+
+[V/home
+  [G.hero .muted"Solde disponible" =.hero-val(f$($bal)) [G.between .muted"MTRX v3.1 • 0 Virtual DOM" =.badge($tx.length+" ops")]]
+  [G.grid2 [G.kpi .muted"Revenus" =.kpi-val.pos(f$($inc))] [G.kpi .muted"Dépenses" =.kpi-val("-"+$spent.toFixed(2)+" $")]]
+  [G.row !.primary.pill~add(1)"+ Opération" !.pill~flt(1)"Filtres" !.pill(nav("/explore"))"Explorer ↗"]
+  I$q#search:"Rechercher une opération..."
+  C$cat["Tous","Food","Tech","Travel","Home","Revenu"]
+  .section-title"Activité récente"
+  $tx|f(($cat==="Tous"||it.cat===$cat)&&($kind==="Tous"||($kind==="Dépenses"?it.amt<0:it.amt>0))&&has(it.title,$q))|*#1
+]
+
+[V/explore
+  .title"Explorer les offres" .muted"Tapez 'error' pour tester la reprise réseau ↻"
+  I$eq#search:"Rechercher (café, IA, vol, error)..."
+  $eq|^3>>0|?L3E*#2
+]
+
+[V/budget
+  .title"Contrôle du budget"
+  html{<div class="ring-card"><svg class="ring-svg" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="none" stroke="var(--border)" stroke-width="6"/><circle cx="30" cy="30" r="26" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="{ringOff($spent,$lim)}"/></svg><div><strong>{pct($spent,$lim)}% du plafond</strong><p class="muted">{$spent.toFixed(2)} $ / {$lim} $ • {$bp} ({$vw}×{$vh})</p></div></div>}
+  R$lim(300..3000,50)"Plafond mensuel ($)"
+  P($spent,$lim)"Budget global utilisé"
+  .section-title"Par catégorie"
+  P(catSum("Food"),400)"☕ Food (400 $)" P(catSum("Tech"),300)"⚡ Tech (300 $)" P(catSum("Travel"),500)"✈ Travel (500 $)" P(catSum("Home"),400)"🏠 Home (400 $)"
+  [G.grid2 !.primary(syncBudget())"↻ Synchroniser" !.danger~rst(1)"Réinitialiser"]
+]
+
+[V/settings
+  .title"Paramètres & PWA"
+  html{<div class="card"><div class="mtrx-g between"><strong class="title">Écran adaptatif (L × H)</strong><span class="vp-pill">{$bp.toUpperCase()} • {$vw}×{$vh}px</span></div><p class="muted">{$vw>$vh?"Paysage":"Portrait"} • {$vh<580?"Hauteur compacte":"Hauteur standard"}</p></div>}
+  S~notif"Notifications instantanées" S~off"Cache hors-ligne PWA" S~bio"Protection biométrique"
+  !.block~dark(!~dark)"Changer le thème clair / sombre" !.block~drw(1)"Ouvrir le Drawer de navigation"
+]
+
+[N >/home"⌂ Accueil" >/explore"⌕ Explorer" >/budget"◈ Budget" >/settings"⚙ Réglages"]
+[G !.fab~add(1)"+"]
+[D~drw"MTRX Flow" [G.card .title"Patrick Perron" .muted"Plan Pro • PWA"] *N !.primary.block(~drw=0;~add=1)"+ Nouvelle opération" !.block(~dark=!~dark;toast("Thème mis à jour"))"◑ Clair / sombre"]
+[B~add"Nouvelle opération" I$nt:"Description" I$na#num:"Montant ($)" .muted"Catégorie" C$ncat["Food","Tech","Travel","Home"] [G.grid2 !.primary(addTx(-1))"Ajouter dépense" !(addTx(1))"+ Revenu"]]
+[B~flt"Filtres avancés" .muted"Type" C$kind["Tous","Dépenses","Revenus"] .muted"Catégorie" C$cat["Tous","Food","Tech","Travel","Home","Revenu"] !.block($cat="Tous";$kind="Tous";$q="";~flt=0;toast("Filtres réinitialisés"))"Réinitialiser"]
+[B~det"Détail" [G.card =.title($sel.ico+" "+$sel.title) =.hero-val(f$($sel.amt)) =.muted($sel.cat+" • "+$sel.date)] !.danger.block(delTx())"Supprimer"]
+[O~rst"Réinitialiser ?" .muted"Toutes vos dépenses ajoutées seront effacées." [G.grid2 !~rst(0)"Annuler" !.danger(resetDemo())"Confirmer"]]
+[K$msg]
+
+0<Offer[]>:"/api/discover?q=$eq"
+#1:{article.tx@(openTx(it))>(div.tx-left>div.tx-ico:.ico+(div>h4:.title+small:.(it.cat+" • "+it.date)))+span.tx-amt[it.amt>0?"pos":"neg"]:.(f$(it.amt))}
+#2:{article.item-card@(addOffer(it))>(div>h3:.title+p:.desc)+div.badge:.price}

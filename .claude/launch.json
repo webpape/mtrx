@@ -1,0 +1,110 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mobile",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/mobile-app/app.mtrx",
+        "--port",
+        "4181"
+      ],
+      "port": 4181
+    },
+    {
+      "name": "pulse",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/pulse.mtrx",
+        "--port",
+        "4182"
+      ],
+      "port": 4182
+    },
+    {
+      "name": "m3e",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/m3e-showcase/app.mtrx",
+        "--port",
+        "4183"
+      ],
+      "port": 4183
+    },
+    {
+      "name": "m3e-app",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/m3e-application/app.mtrx",
+        "--port",
+        "4184"
+      ],
+      "port": 4184
+    },
+    {
+      "name": "v3",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/fullstack-v3/app.mtrx",
+        "--port",
+        "4185"
+      ],
+      "port": 4185
+    },
+    {
+      "name": "react",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/react-demo/TaskApp.mtrx",
+        "--port",
+        "4186"
+      ],
+      "port": 4186
+    },
+    {
+      "name": "vue",
+      "runtimeExecutable": "yarn",
+      "runtimeArgs": [
+        "-s",
+        "tsx",
+        "packages/cli/src/index.ts",
+        "dev",
+        "--entry",
+        "examples/vue3-demo/TaskApp.mtrx",
+        "--port",
+        "4187"
+      ],
+      "port": 4187
+    }
+  ]
+}

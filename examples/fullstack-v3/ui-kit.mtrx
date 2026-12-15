@@ -1,0 +1,6 @@
+// Module réutilisable importé par `use "./ui-kit.mtrx"`
+T Tag="Produit"|"Design"|"Backend"
+T Note{id:num,title:str,email:str,tag:str}
+
+C KpiCard(label:str,val:str){[.kpi .muted"{label}" .kpi-val"{val}"]}
+C SectionHeader(title:str,sub:str){[.title"{title}" .muted"{sub}"]}

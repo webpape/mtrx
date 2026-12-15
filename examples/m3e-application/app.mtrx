@@ -1,0 +1,391 @@
+// App M3 Expressive complète : mobile, tablette (rail) et bureau (barre latérale), hors ligne
+use m3e{seed:#6750a4,all:true}
+use "./models.mtrx"
+use "./mock-api.mtrx"
+
+css{
+   :root{$line:color-mix(in srgb,$md-outline-variant 62%,transparent);$ok:#0f7a4f;$warn:#95600a;$err:#b3261e;$radius:22px}
+   :root[data-theme="1"]{$ok:#5fd6a0;$warn:#f6bd5c;$err:#ff9d94}
+   body{background:$md-surface!important;font-family:$md-font-plain}
+   .mtrx-app{max-width:none!important;box-shadow:none!important;background:none!important;grid-template-areas:"h" "m" "f"!important;grid-template-columns:minmax(0,1fr)!important;padding-bottom:calc(84px + $safe-b)!important}
+   .mtrx-views{width:100%;max-width:1420px;margin:0 auto;padding:18px 16px;gap:22px}
+   .mtrx-view{gap:22px}
+   .mtrx-g.between{flex-wrap:wrap}
+
+   /* Barre du haut */
+   header.mtrx-h{min-height:68px;padding:10px 18px;gap:12px;background:color-mix(in srgb,$md-surface 78%,transparent);backdrop-filter:blur(22px) saturate(1.5);border-color:$line}
+   header.mtrx-h .mtrx-btn.icon{border:1px solid $line;background:$md-surface-container-high}
+   .app-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:$acc;color:$acc-fg}
+   .mtrx-g.app-brand{gap:0;margin-right:auto;line-height:1.2}
+   .app-brand b{font:800 1.06rem $md-font-brand;letter-spacing:-.025em}
+
+   /* Navigation : barre du bas, tiroir, rail, barre latérale */
+   nav.mtrx-bottom-nav{background:color-mix(in srgb,$md-surface-container 92%,transparent);border-color:$line}
+   .mtrx-nav-btn{color:$muted}
+   .mtrx-nav-btn[aria-current="page"]{color:$fg;background:none!important}
+   .mtrx-nav-btn[aria-current="page"] .mtrx-nav-ico{background:$md-secondary-container;color:$md-on-secondary-container}
+   aside.mtrx-a{display:none;flex-direction:column;position:sticky;top:68px;height:calc(100dvh - 68px);overflow-y:auto;background:$md-surface-container-low;border-color:$line}
+   .mtrx-a .mtrx-nav-btn{flex:none}
+   .app-side-foot,.app-ws{padding:14px;border-radius:20px;border:1px solid $line;background:$md-surface-container}
+   .app-side-foot{margin-top:auto}
+
+   /* Cartes */
+   m3-card{padding:22px 24px!important;gap:14px!important;border-radius:24px!important;border:1px solid $line}
+   .app-hero{padding:34px 36px!important;gap:24px!important;border-radius:36px!important;border:0!important;position:relative;overflow:hidden;background:$md-primary-container!important;color:$md-on-primary-container!important}
+   .app-hero>*{position:relative;z-index:1}
+   .app-hero .m3-body-md{color:inherit;max-width:60ch}
+   .app-hero-art{position:absolute!important;z-index:0!important;width:380px;right:-70px;top:-110px;overflow:visible;fill:color-mix(in oklch,$acc 26%,$md-primary-container)}
+   .app-hero-art path{transform-origin:50px 50px;animation:spin 60s linear infinite}
+   @keyframes spin{to{transform:rotate(360deg)}}
+   .app-hero-title{font:800 clamp(2rem,4vw,3.1rem)/1.05 $md-font-brand;letter-spacing:-.03em}
+   .app-hero .pill{$k:currentColor}
+   .app-swatch{width:36px;height:36px;border-radius:50%;cursor:pointer;background:$s;border:2.5px solid color-mix(in srgb,currentColor 42%,transparent);transition:transform 200ms $md-spring-fast}
+   .app-swatch:hover{transform:scale(1.14)}
+   .app-kpi-card{cursor:pointer;transition:transform 220ms $md-spring-fast,border-color 200ms}
+   .app-kpi-card:hover,.app-cust-card:hover{transform:translateY(-3px);border-color:$acc}
+   .app-kpi-ico{$t:$acc;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,$t 18%,transparent);color:$t}
+   .app-kpi-ico svg{width:24px;height:24px}
+   .app-kpi-grid>:nth-child(1) .app-kpi-ico{$t:$ok}
+   .app-kpi-grid>:nth-child(4) .app-kpi-ico{$t:$warn}
+   .app-kpi-val{font:800 1.95rem/1.1 $md-font-brand;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+   .app-sim{background:linear-gradient(145deg,$md-primary-container,$md-surface-container-high)!important;color:$md-on-primary-container!important}
+
+   /* Grilles */
+   .mtrx-g.app-page-head{gap:5px}
+   .between>.app-page-head{flex:1 1 300px}
+   .mtrx-g:is(.app-kpi-grid,.app-cols2),.app-cards>.mtrx-list{display:grid;gap:16px}
+   .app-cols2>*{min-width:0}
+
+   /* Graphique */
+   .app-chart>.mtrx-list{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px;height:236px;padding:20px 16px 10px;border-radius:20px;background:$md-surface-container;border:1px solid $line}
+   .bar{display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;min-width:0;font-weight:700;font-size:.8rem}
+   .bar div{width:100%;max-width:72px;flex:1;display:flex;align-items:end;border-radius:16px 16px 8px 8px;padding:2px;background:color-mix(in srgb,$md-outline-variant 20%,transparent)}
+   .bar i{width:100%;height:$h;border-radius:14px 14px 6px 6px;background:$acc;transition:height 420ms $md-spring-default}
+   .bar small{color:$muted;white-space:nowrap}
+
+   /* Lignes, erreurs, sélection */
+   .act{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:$md-surface-container;border:1px solid $line}
+   .act .two{flex:1}
+   .app-act-ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex-shrink:0;background:$md-primary-container;color:$md-on-primary-container}
+   .app-err-box,.dg-bulk{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:12px!important;padding:12px 18px;border-radius:18px;font-weight:600}
+   .app-err-box{justify-content:space-between;background:$md-error-container;color:$md-on-error-container}
+   .dg-bulk{background:$md-primary-container;color:$md-on-primary-container}
+   .dg-chk{width:22px;height:22px;border-radius:7px;border:2px solid $md-outline;background:none;color:$acc-fg;display:grid;place-items:center;cursor:pointer;font-weight:800;padding:0}
+   .dg-chk.on{background:$acc;border-color:$acc}
+   .app-cust-card{display:flex;flex-direction:column;gap:14px;padding:20px;cursor:pointer;transition:transform 200ms,border-color 200ms}
+   .app-cust-card>div:not(.two){display:flex;align-items:center;justify-content:space-between;gap:11px}
+   [data-density="compact"] .mtrx-tbl :is(th,td){padding:7px 14px;font-size:.84rem}
+   [data-density="compact"] .app-kpi-card{padding:15px 16px!important}
+}
+@w>=480{.app-kpi-grid,.app-cards>.mtrx-list{grid-template-columns:1fr 1fr}}
+@w>=768{
+   .mtrx-app{grid-template-areas:"h h" "a m" "f f"!important;grid-template-columns:92px minmax(0,1fr)!important;padding-bottom:0!important}
+   aside.mtrx-a{display:flex;padding:16px 8px;gap:10px}
+   .app-side-foot,.app-ws,nav.mtrx-bottom-nav,.app-menu{display:none!important}
+   .mtrx-views{padding:24px 26px}
+   .app-cols2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@w>=1024{
+   .mtrx-app{grid-template-columns:272px minmax(0,1fr)!important}
+   aside.mtrx-a{padding:20px 16px;gap:6px}
+   .mtrx-a .mtrx-nav-btn{flex-direction:row;justify-content:flex-start;padding:11px 16px;gap:13px;border-radius:999px;font-size:.93rem}
+   .mtrx-a .mtrx-nav-btn[aria-current="page"]{background:$md-secondary-container!important;color:$md-on-secondary-container}
+   .mtrx-a .mtrx-nav-ico{width:24px;background:none!important}
+   .app-side-foot,.app-ws{display:flex!important}
+   .app-cols2.wide{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+   .app-cards>.mtrx-list{grid-template-columns:repeat(3,1fr)}
+}
+@w>=1280{.app-kpi-grid{grid-template-columns:repeat(4,1fr)}}
+@w<600{.app-vp,.app-brand .muted,header m3-button{display:none}.app-hero{padding:24px 22px!important}m3-card{padding:20px!important}}
+@h<580{header.mtrx-h{min-height:52px}.app-hero{padding:16px 20px!important}.app-chart>.mtrx-list{height:150px}}
+
+// État conservé
+~dark@local("m3e-app-dark")=1
+$seedHex@local("m3e-app-seed")="#6750a4"
+$density@local("m3e-app-density")="comfortable"
+$orgName@local("m3e-app-org"):str[req,min=2,max=48]="MTRX Studio Cloud"
+$userEmail@local("m3e-app-email"):str[req,email]="admin@mtrx-studio.dev"
+$apiLatency@local("m3e-app-latency")=240
+$orders@local("m3e-app-orders"):Order[]=seedOrders()
+$customers@local("m3e-app-customers"):Customer[]=seedCustomers()
+$activity:Activity[]=seedActivity()
+$apiLogs:ApiLog[]=ApiLog[[1,"GET","/api/health",200,42,"09:30:00","Initialisation"],[2,"GET","/api/orders",200,185,"09:30:01","12 commandes chargées"]]
+$apiErr=""; $msg="";
+$chartPeriod="30j"; $chartData:ChartPoint[]=chartSeriesFor("30j");
+$ordQuery@url("q")=""
+$ordStatus="Tous"; $ordPageSize="5"; $selectedIds:str[]=[];
+$custQuery=""; $custTier="Tous"; $custView="table";
+$anTab="0"; $simGrowth=28; $simChurn=4; $simScenario="Expansion SaaS"; $simDate="2027-06-30";
+$ordClient:str[req,min=3,max=60]=""; $ordEmail:str[req,email]=""; $ordProduct="Suite M3 Enterprise"; $ordAmount="1290"; $ordNewStatus="En cours"; $ordNotes="";
+$custName:str[req,min=3,max=60]=""; $custEmail:str[req,email]=""; $custCompany=""; $custNewTier="Pro";
+$inspect="order"; $selOrderId=""; $selCustId="";
+
+// Valeurs calculées
+=$paidRev:num=(sum($orders,o=>o.status==="Payée"?o.amount:0))
+=$totalRev:num=(sum($orders,o=>o.status==="Annulée"?0:o.amount))
+=$paidCount:num=(cnt($orders,o=>o.status==="Payée"))
+=$goalPct:num=(pct($paidRev,25000))
+=$convPct:num=(pct($paidCount,$orders.length))
+=$shown:Order[]=($orders.filter(o=>($ordStatus==="Tous"||o.status===$ordStatus)&&has([o.id,o.client,o.email,o.product,o.channel],$ordQuery)))
+=$clients:Customer[]=($customers.filter(c=>($custTier==="Tous"||c.tier===$custTier)&&has([c.id,c.name,c.company,c.email],$custQuery)))
+=$o:Order|undefined=($orders.find(o=>o.id===$selOrderId))
+=$c:Customer|undefined=($customers.find(c=>c.id===$selCustId))
+=$netGrowth:num=(clamp($simGrowth-$simChurn,0,100))
+=$projectedArr:num=(Math.round($totalRev*12*(1+($simGrowth-$simChurn)/100)))
+
+ts{eff(()=>{setM3Seed($seedHex);document.documentElement.dataset.density=$density})}
+fn openOrder(id:str)=>($inspect="order",$selOrderId=id,~sideOpen=1)
+fn openCustomer(id:str)=>($inspect="customer",$selCustId=id,~sideOpen=1)
+fn exportCsv()=>(csv("m3e-orders.csv",$shown),log("GET","/api/orders/export.csv",200,18,$shown.length+" lignes exportées"),toast("CSV exporté ("+$shown.length+" commandes)"))
+fn saveProfile(){if(!valid("$orgName")||!valid("$userEmail"))return toast("Vérifiez le nom d'organisation et l'email");log("PATCH","/api/settings/profile",200,45,"Profil sauvegardé");toast("Paramètres enregistrés")}
+fn resetDemo(){$orders=seedOrders();$customers=seedCustomers();$activity=seedActivity();$selectedIds=[];$ordQuery="";$ordStatus="Tous";$custQuery="";$custTier="Tous";~apiFail=0;$apiErr="";~dlgReset=0;toast("Données démo réinitialisées")}
+fn rev(p:str):num=>sum($orders,o=>o.product===p&&o.status!=="Annulée"?o.amount:0)
+
+[H
+   !.icon.app-menu~drw(1)"ic:menu Menu"
+   .app-mark"ic:sparkles"
+   [.app-brand html{<b>M3E Application</b>} .muted"Material 3 Expressive • MTRX"]
+   .pill.app-vp"{$bp.toUpperCase()} • {$vw}px"
+   !.icon($anTab="2";nav("/analytics"))"ic:bell Console API"
+   M3.btn.filled.sm(~sheetOrder=1)"ic:plus Commande"
+   !~dark->:root"◑"
+]
+[A
+   [.app-ws.nowrap .av"{ini($orgName)}" html{<div class="two"><b>{$orgName}</b><span>Boilerplate Pro • PWA</span></div>}]
+   *N
+   [.app-side-foot
+      [.between .m3-label-sm"Objectif mensuel" .pill.acc"{$goalPct}%"]
+      M3.prog.wavy($goalPct)
+      .muted"{fmtEur($paidRev)} / 25 000 €"
+      M3.btn.filled.sm(~sheetOrder=1)"ic:plus Nouvelle commande"
+   ]
+]
+
+[V/dashboard
+   [M3.card.hero.app-hero
+      M3.shape.cookie.app-hero-art
+      [.between
+         [.grow
+            .app-hero-title"{$orgName}"
+            .m3-body-md"{fmtEur($paidRev)} encaissés sur un objectif de 25 000 €. {cnt($orders,o=>o.status==='En attente')} commandes attendent un paiement."
+            [.row .pill"{$orders.length} commandes" .pill"{$customers.length} comptes CRM" .pill"{$apiLogs.length} requêtes API"]
+         ]
+         [.row M3.btn.filled(~sheetOrder=1)"ic:plus Nouvelle commande" M3.btn.tonal(syncOrdersApi())"ic:sync Sync API"]
+      ]
+      <Swatches()>
+   ]
+   <Err()>
+   [.app-kpi-grid
+      <Kpi("ic:wallet","+18.4%","Revenu encaissé",fmtEur($paidRev),$paidCount+" commandes payées sur "+$orders.length,"/orders")>
+      <Kpi("ic:chart","Pipeline","Chiffre d'affaires total",fmtEur($totalRev),"Panier moyen : "+fmtEur($totalRev/($orders.length||1)),"/orders")>
+      <Kpi("ic:users","CRM","Clients actifs",String($customers.length),cnt($customers,c=>c.tier==="Enterprise")+" Enterprise • "+fmtEur(sum($customers,c=>c.ltv)),"/customers")>
+      <Kpi("ic:bolt","Live","Taux de conversion",$convPct+"%",$apiLogs.length+" appels API journalisés","/analytics")>
+   ]
+   [.app-cols2.wide
+      [M3.card.elevated
+         [.between
+            [.app-page-head
+               .m3-label-sm"PERFORMANCE REVENUS"
+               [.row .app-kpi-val"{fmtEur(sum($chartData,p=>p.rev))}" .pill.ok"+22.4%"]
+               .m3-body-md"Série {$chartPeriod} chargée via l'API simulée"
+            ]
+            [M3.group(loadChartPeriod($ev.detail.value)) M3.btn.tonal"7j" M3.btn.tonal.selected"30j" M3.btn.tonal"12m"]
+         ]
+         ?(~loadingChart){[.row M3.load .m3-body-md"Chargement des métriques..."]}
+         [.app-chart $chartData|*{.bar>small:.(fmtEur(it.rev))+(div>i["--h:"+it.pct+"%"])+span:.label}]
+      ]
+      [M3.card.filled
+         [.app-page-head .m3-label-sm"OBJECTIF & ACTIONS" .m3-title-lg"Progression mensuelle" .m3-body-md"Synchronisée en direct sur vos commandes encaissées."]
+         [.nowrap M3.load [.grow .m3-label-lg"Objectif 25 000 € • {$goalPct}%" M3.prog.wavy($goalPct)]]
+         [.between .m3-label-sm"Paiements confirmés" .num"{$convPct}%"]
+         M3.prog($convPct)
+         M3.div
+         [.between
+            M3.fab.primary(~sheetOrder=1)"ic:plus Commande"
+            M3.fabm(({"Nouveau client":()=>~dlgCustomer=1,"Tester l'API":pingHealthApi,"Exporter CSV":exportCsv} as any)[$ev.detail.value]())"ic:sparkles"["Nouveau client","Tester l'API","Exporter CSV"]
+         ]
+      ]
+   ]
+   [.app-cols2
+      [M3.card.outlined
+         [.between [.app-page-head .m3-title-lg"Activité temps réel" .m3-body-md"Derniers événements système et API."] M3.btn.text($anTab="2";nav("/analytics"))"Console API"]
+         $activity|*{.act>.app-act-ico:.icon+(.two>b:.title+span:.sub)+.pill:.tag}
+      ]
+      [M3.card.outlined
+         [.between [.app-page-head .m3-title-lg"Commandes récentes" .m3-body-md"Cliquez une ligne pour ouvrir l'inspecteur."] M3.btn.text(nav("/orders"))"Tout voir"]
+         ($orders.slice(0,4))|*{.act.tx@(openOrder(it.id))>.av[hue(it.client)]:.(ini(it.client))+(.two>b:.client+span:.product)+.num:.(fmtEur(it.amount))+.pill[tone(it.status)]:.status}
+      ]
+   ]
+]
+
+[V/orders
+   [.between
+      <PageHead("GESTION DES TRANSACTIONS","Commandes","Recherche partagée dans l'URL, tri par colonne, sélection groupée et inspecteur.")>
+      [.row
+         M3.btn.outlined(syncOrdersApi())"ic:sync Sync API"
+         M3.btn.tonal(exportCsv())"ic:download CSV"
+         M3.btn.filled(~sheetOrder=1)"ic:plus Nouvelle commande"
+      ]
+   ]
+   <Err()>
+   [M3.card.outlined
+      [.between [.grow M3.search$ordQuery"Rechercher par ID, client, produit ou canal..."] M3.sel$ordPageSize["5","10","25"]"Lignes / page"]
+      C$ordStatus["Tous",Status]
+   ]
+   ?($selectedIds.length){
+      [.dg-bulk
+         "{$selectedIds.length} commande(s) sélectionnée(s)"
+         !($selectedIds=$shown.map(o=>o.id))"Tout sélectionner"
+         !(setStatus($selectedIds,"Payée"))"ic:check Marquer payées"
+         !.danger(deleteOrders($selectedIds))"ic:trash Supprimer"
+         !.ghost($selectedIds=[])"Annuler"
+      ]
+   }
+   ?(~loadingOrders){[.row M3.load .m3-body-md"Synchronisation en cours..."]}
+   $shown|s(it.date,1)|p(+$ordPageSize)|*T[$selectedIds.includes(it.id)?"on":""]@(openOrder(it.id)){
+      "">button.dg-chk[$selectedIds.includes(it.id)?"on":""][aria-label="Sélectionner "+it.id]@($selectedIds=tog($selectedIds,it.id)):.($selectedIds.includes(it.id)?"✓":""),
+      "ID".num:.id,
+      "Client">.nowrap>.av[hue(it.client)]:.(ini(it.client))+(.two>b:.client+small:.email),
+      "Produit">.two>b:.product+small:.channel,
+      "Montant".num:.(fmtEur(it.amount)),
+      "Statut">.pill[tone(it.status)]:.status,
+      "Date".muted:.date,
+      "">button.mtrx-btn.icon.ghost@(deleteOrders([it.id])):"ic:trash Supprimer"
+   }:"Aucune commande trouvée. Modifiez la recherche ou le statut."
+]
+
+[V/customers
+   [.between
+      <PageHead("RELATION CLIENT","CRM & Comptes","Filtrez par plan, passez du tableau aux cartes et inspectez chaque fiche.")>
+      [.row M3.btn.outlined(syncCustomersApi())"ic:sync Sync CRM" M3.btn.filled(~dlgCustomer=1)"ic:userplus Nouveau client"]
+   ]
+   [M3.card.outlined
+      [.between
+         [.grow M3.search$custQuery"Rechercher un client, entreprise ou email..."]
+         [M3.group($custView=$ev.detail.value==="Cartes"?"cards":"table") M3.btn.tonal.selected"Tableau" M3.btn.tonal"Cartes"]
+      ]
+      C$custTier["Tous",Tier]
+   ]
+   ?(~loadingCust){[.row M3.load .m3-body-md"Synchronisation en cours..."]}
+   ?($custView==="table"){
+      $clients|s(it.ltv,1)|*T@(openCustomer(it.id)){
+         "ID".num:.id,
+         "Contact">.nowrap>.av[hue(it.name)]:.(ini(it.name))+(.two>b:.name+small:.email),
+         "Entreprise":.company,
+         "Plan">.pill[tone(it.tier)]:.tier,
+         "LTV".num:.(fmtEur(it.ltv)),
+         "Statut">.pill[tone(it.status)]:.status
+      }:"Aucun client. Modifiez le filtre ou ajoutez un client."
+   }:{
+      [.app-cards $clients|*{article.app-cust-card.card@(openCustomer(it.id))>(div>.av[hue(it.name)]:.(ini(it.name))+.two.grow>b:.name+span:.company^.pill[tone(it.tier)]:.tier)+.muted:.email+(div>.num:.(fmtEur(it.ltv))+.pill[tone(it.status)]:.status)}:"Aucun client."]
+   }
+]
+
+[V/analytics
+   <PageHead("ANALYTIQUE & OBSERVABILITÉ","Rapports, prévisions et console API","Simulez votre croissance en direct et inspectez chaque requête.")>
+   M3.tabs$anTab["Prévisions ARR","Produits","Console API Live"]
+   ?($anTab==="0"){
+      [.app-cols2
+         [M3.card.elevated
+            .m3-title-lg"Simulateur de croissance"
+            M3.slider$simGrowth(0..80)"Croissance mensuelle visée (%)"
+            M3.slider$simChurn(0..20)"Attrition estimée (%)"
+            M3.sel$simScenario["Expansion SaaS","Conservateur","Hyper-croissance"]"Scénario"
+            M3.date$simDate"Horizon cible"
+         ]
+         [M3.card.filled.app-sim
+            .m3-label-sm"PROJECTION ARR"
+            .app-hero-title"{fmtEur($projectedArr)}"
+            .m3-body-md"Scénario « {$simScenario} » à l'horizon {$simDate} • Croissance nette +{$netGrowth}%"
+            M3.prog.wavy($netGrowth)
+            M3.div
+            [.row M3.btn.filled(toast("Rapport prêt (ARR estimé : "+fmtEur($projectedArr)+")"))"ic:download Exporter le rapport" M3.btn.tonal(pingHealthApi())"ic:bolt Ping /api/health"]
+         ]
+      ]
+   }
+   ?($anTab==="1"){
+      [M3.card.elevated
+         [.between .m3-title-lg"Chiffre d'affaires par produit" M3.btn.outlined(exportCsv())"ic:download Télécharger CSV"]
+         <Share("Suite M3 Enterprise")> <Share("API IA & Edge Bundle")> <Share("Licence Design System")> <Share("Pack Analytics Pro")>
+      ]
+   }
+   ?($anTab==="2"){
+      [M3.card.outlined
+         [.between
+            [.app-page-head .m3-title-lg"Journal des requêtes" .m3-body-md"Latence : {$apiLatency} ms • Panne 500 : {~apiFail?'active':'inactive'}"]
+            [.row M3.btn.tonal.sm(pingHealthApi())"ic:bolt GET /health" M3.btn.outlined.sm(syncOrdersApi())"ic:sync GET /orders" M3.btn.text.sm($apiLogs=[])"Vider"]
+         ]
+         $apiLogs|p(10)|*T{"Méthode">.pill.acc:.method,"Endpoint":.endpoint,"Statut">.pill[it.status>=400?"err":"ok"]:.status,"Latence".num:"{.ms} ms","Heure".muted:.time,"Résumé".muted:.summary}:"Aucune requête."
+      ]
+   }
+]
+C Share(name:str){
+   [[.between .m3-label-lg"{name}" .num"{fmtEur(rev(name))} ({pct(rev(name),$totalRev)}%)"] M3.prog(pct(rev(name),$totalRev))]
+}
+
+[V/settings
+   <PageHead("CONFIGURATION","Paramètres et thème","Thème, couleur, densité, profil et latence restent sur cet appareil.")>
+   [.app-cols2
+      [M3.card.elevated
+         .m3-title-lg"Thème et densité"
+         <Swatches()>
+         M3.div
+         .m3-label-sm"Densité de l'interface"
+         [.row M3.radio$density("ui-density","comfortable")"Confortable" M3.radio$density("ui-density","compact")"Compact"]
+      ]
+      [M3.card.elevated
+         .m3-title-lg"Profil et organisation"
+         M3.tf.outlined$orgName"Nom de l'organisation""Affiché dans le tableau de bord"
+         .mtrx-field-err"{err('$orgName')}"
+         M3.tf.outlined$userEmail"Email administrateur"
+         .mtrx-field-err"{err('$userEmail')}"
+         M3.btn.filled(saveProfile())"ic:check Enregistrer le profil"
+      ]
+   ]
+   [M3.card.filled
+      .m3-title-lg"Simulateur d'API et données"
+      .m3-body-md"Testez vos états de chargement et vos écrans d'erreur."
+      M3.slider$apiLatency(0..1000)"Latence réseau simulée (ms)"
+      M3.sw~apiFail"Simuler une panne API (HTTP 500)"
+      M3.div
+      [.between M3.btn.tonal(pingHealthApi())"ic:bolt Tester une requête" M3.btn.outlined(~dlgReset=1)"ic:reset Réinitialiser les données"]
+   ]
+]
+
+[N >/dashboard"ic:dashboard Accueil" >/orders"ic:orders Commandes" >/customers"ic:users Clients" >/analytics"ic:chart Rapports" >/settings"ic:settings Réglages"]
+[D~drw"M3E Application" *N M3.div M3.btn.filled(~drw=0;~sheetOrder=1)"ic:plus Nouvelle commande"]
+[B~sheetOrder"Nouvelle commande"
+   M3.tf.outlined$ordClient"Nom du client""Minimum 3 caractères"
+   .mtrx-field-err"{~ordTouched?err('$ordClient'):''}"
+   M3.tf.outlined$ordEmail"Email du client"
+   .mtrx-field-err"{~ordTouched?err('$ordEmail'):''}"
+   [.grid2 M3.sel$ordProduct[Product]"Produit" M3.tf.outlined$ordAmount"Montant (€)"]
+   M3.sel$ordNewStatus[Status]"Statut initial"
+   M3.tf.filled$ordNotes"Notes internes""Optionnel"
+   [.row M3.btn.filled(submitNewOrder())"ic:check Créer la commande" M3.btn.text(~sheetOrder=0)"Annuler"]
+]
+[O~dlgCustomer"Nouveau client CRM"
+   M3.tf.outlined$custName"Nom complet""Minimum 3 caractères"
+   .mtrx-field-err"{~custTouched?err('$custName'):''}"
+   M3.tf.outlined$custCompany"Entreprise"
+   M3.tf.outlined$custEmail"Email professionnel"
+   .mtrx-field-err"{~custTouched?err('$custEmail'):''}"
+   M3.sel$custNewTier[Tier]"Plan"
+   [.grid2 !~dlgCustomer(0)"Annuler" !.primary(submitNewCustomer())"Ajouter"]
+]
+[O~dlgReset"Réinitialiser les données ?" .m3-body-md"Commandes, clients et filtres reviendront aux données de démonstration." [.grid2 !~dlgReset(0)"Annuler" !.danger(resetDemo())"Réinitialiser"]]
+[M3.side~sideOpen"Inspecteur"
+   ?($inspect==="order"){
+      .m3-label-sm"{$o?.id}" .m3-headline-sm"{$o?.client}" .m3-body-md"{$o?.email}"
+      [.app-kv ($o?[["Produit",$o.product],["Montant",fmtEur($o.amount)],["Statut",$o.status],["Date",$o.date],["Canal",$o.channel],["Notes",$o.notes]]:[])|*{.kv>span:.(it[0])+b:.(it[1])}]
+      .m3-label-sm"Changer le statut"
+      [.row (["Payée","En cours","En attente"])|*{button.mtrx-btn[it===$o?.status?"primary":""]@(setStatus([$selOrderId],it)):.(it)}]
+      [.between M3.btn.text(~sideOpen=0)"Fermer" !.danger(deleteOrders([$selOrderId]))"ic:trash Supprimer"]
+   }:{
+      .m3-label-sm"{$c?.id}" .m3-headline-sm"{$c?.name}" .m3-body-md"{$c?.company} • {$c?.email}"
+      [.app-kv ($c?[["Plan",$c.tier],["LTV cumulée",fmtEur($c.ltv)],["Commandes",$c.orders],["Statut",$c.status],["Client depuis",$c.joined]]:[])|*{.kv>span:.(it[0])+b:.(it[1])}]
+      [.row M3.btn.filled.sm(upgrade($selCustId))"Passer Enterprise" M3.btn.tonal.sm(if($c){$ordClient=$c.name;$ordEmail=$c.email;~sideOpen=0;~sheetOrder=1})"ic:plus Commande"]
+      M3.btn.text(~sideOpen=0)"Fermer"
+   }
+]
+[K$msg]
