@@ -8,11 +8,11 @@ Syntax highlighting, snippets, live diagnostics, autocompletion (all 37 Google M
 - Live LSP diagnostics, completions & hover documentation.
 - Ready-to-use snippets (`mtrx-m3e`, `mtrx-comp`, `mtrx-api`, `mtrx-sig`).
 
-## Formatage
+## Formatting
 
-Commande « Format Document » (`⇧⌥F` sur Mac, `Shift+Alt+F` sur Windows), avec une indentation de 3 espaces. Seuls les espaces changent : les retours à la ligne sont conservés et un fichier dont un bloc reste ouvert n'est pas touché.
+Run the "Format Document" command (`⇧⌥F` on Mac, `Shift+Alt+F` on Windows), with a 3-space indentation. Only spaces change: line breaks are preserved and a file with an unclosed block is left untouched.
 
-Pour formater à chaque enregistrement, ou changer la largeur :
+To format on save, or change the indent width:
 
 ```json
 "[mtrx]": {
@@ -21,4 +21,4 @@ Pour formater à chaque enregistrement, ou changer la largeur :
 }
 ```
 
-En ligne de commande : `yarn fmt <fichier ou dossier> [--check] [--indent 3]`.
+From the command line: `yarn fmt <file or directory> [--check] [--indent 3]`.

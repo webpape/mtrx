@@ -134,16 +134,16 @@ describe('m3e-application Complete Responsive Boilerplate (E2E)', () => {
 
     // Sort by amount: largest first
     const sortAmtBtn = Array.from(doc.querySelectorAll('section[data-route="/orders"] th button')).find(
-      (b) => (b as Element).textContent?.includes('Montant')
+      (b) => (b as Element).textContent?.includes('Amount')
     ) as HTMLButtonElement;
     sortAmtBtn.click();
     expect(sortAmtBtn.closest('th')?.getAttribute('aria-sort')).toBe('descending');
     const firstRowId = doc.querySelector('section[data-route="/orders"] tbody tr .num')?.textContent;
-    expect(firstRowId).toBe('CMD-2410'); // 4100 € is the largest order
+    expect(firstRowId).toBe('ORD-2410'); // €4,100 is the largest order
 
-    // Filter by status "En attente" -> 2 orders
+    // Filter by status "Pending" -> 2 orders
     const pendingChip = Array.from(doc.querySelectorAll('section[data-route="/orders"] .mtrx-chip')).find(
-      (b) => (b as Element).textContent === 'En attente'
+      (b) => (b as Element).textContent === 'Pending'
     ) as HTMLButtonElement;
     pendingChip.click();
     expect(doc.querySelectorAll('section[data-route="/orders"] tbody tr')).toHaveLength(2);
@@ -153,14 +153,14 @@ describe('m3e-application Complete Responsive Boilerplate (E2E)', () => {
     firstChk.click();
     expect((app.signals['$selectedIds'].get() as string[]).length).toBe(1);
     const bulkPaidBtn = Array.from(doc.querySelectorAll('.dg-bulk button')).find(
-      (b) => (b as Element).textContent?.includes('Marquer payées')
+      (b) => (b as Element).textContent?.includes('Mark paid')
     ) as HTMLButtonElement;
     bulkPaidBtn.click();
     await tick();
     expect(doc.querySelectorAll('section[data-route="/orders"] tbody tr')).toHaveLength(1);
 
-    // Reset filter to Tous & inspect a row in Side Sheet
-    app.signals['$ordStatus'].set('Tous');
+    // Reset filter to All & inspect a row in Side Sheet
+    app.signals['$ordStatus'].set('All');
     const firstOrderRow = doc.querySelector('section[data-route="/orders"] tbody tr') as HTMLElement;
     firstOrderRow.click();
     expect(app.signals['~sideOpen'].get()).toBe(true);
@@ -169,7 +169,7 @@ describe('m3e-application Complete Responsive Boilerplate (E2E)', () => {
 
     // 3. Create new Order via Bottom Sheet with schema validation
     app.signals['~sheetOrder'].set(true);
-    const createOrderBtn = doc.querySelector('dialog.mtrx-sheet m3-button[label="Créer la commande"] button') as HTMLButtonElement;
+    const createOrderBtn = doc.querySelector('dialog.mtrx-sheet m3-button[label="Create order"] button') as HTMLButtonElement;
     // Empty submit should fail validation and NOT add an order
     createOrderBtn.click();
     await tick();
@@ -195,7 +195,7 @@ describe('m3e-application Complete Responsive Boilerplate (E2E)', () => {
     app.signals['$custCompany'].set('HexaTech');
     app.signals['$custEmail'].set('julien@hexatech.fr');
     const addCustBtn = Array.from(doc.querySelectorAll('dialog.mtrx-modal button')).find(
-      (b) => (b as Element).textContent === 'Ajouter'
+      (b) => (b as Element).textContent === 'Add'
     ) as HTMLButtonElement;
     addCustBtn.click();
     await tick();
@@ -233,7 +233,7 @@ describe('m3e-application Complete Responsive Boilerplate (E2E)', () => {
 
     app.signals['~dlgReset'].set(true);
     const confirmResetBtn = Array.from(doc.querySelectorAll('dialog.mtrx-modal button.danger')).find(
-      (b) => (b as Element).textContent === 'Réinitialiser'
+      (b) => (b as Element).textContent === 'Reset'
     ) as HTMLButtonElement;
     confirmResetBtn.click();
     expect((app.signals['$orders'].get() as unknown[]).length).toBe(12);

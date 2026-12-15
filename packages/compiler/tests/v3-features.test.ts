@@ -89,7 +89,7 @@ describe('MTRX v3.0 — All 6 Pillars', () => {
     const doc = dom.window.document;
     // Reusable components rendered cleanly
     expect(doc.querySelectorAll('.kpi-val')).toHaveLength(2);
-    expect(doc.querySelector('.title')?.textContent).toBe('Architecture MTRX v3.0');
+    expect(doc.querySelector('.title')?.textContent).toBe('MTRX v3.0 Architecture');
     app.unmount();
   });
 

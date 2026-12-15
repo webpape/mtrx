@@ -1,48 +1,48 @@
-# Système de Types TypeScript dans MTRX
+# TypeScript Type System in MTRX
 
-MTRX v2.0 offre l'intégralité du système de types TypeScript tout en supprimant le bruit syntaxique coûteux en tokens pour les modèles d'IA.
+MTRX v2.0 provides the full TypeScript type system while eliminating token-heavy syntactic noise for AI models.
 
-## 1. Alias primitifs compacts (et compatibilité TS complète)
+## 1. Compact Primitive Aliases (and full TS compatibility)
 
-| MTRX court | TypeScript standard | Équivalent |
+| Short MTRX | Standard TypeScript | Meaning |
 | :--- | :--- | :--- |
-| `str` | `string` | Chaîne de caractères |
-| `num` | `number` | Nombre |
-| `bool` | `boolean` | Booléen |
-| `undef` | `undefined` | Indéfini |
+| `str` | `string` | String |
+| `num` | `number` | Number |
+| `bool` | `boolean` | Boolean |
+| `undef` | `undefined` | Undefined |
 
-Les types complets (`string`, `number`, `boolean`, `readonly`, `unknown`, `never`, `Record<K,V>`, `Partial<T>`, `Pick<T,K>`, `Omit<T,K>`, tuples `[str, num]`, unions discriminées, types conditionnels) sont tous supportés nativement.
+Full types (`string`, `number`, `boolean`, `readonly`, `unknown`, `never`, `Record<K,V>`, `Partial<T>`, `Pick<T,K>`, `Omit<T,K>`, tuples `[str, num]`, discriminated unions, conditional types) are all natively supported.
 
-## 2. Déclarations de types et d'interfaces (`T`)
+## 2. Type & Interface Declarations (`T`)
 
 ```mtrx
-// Union littérale
-T Cat = "Food" | "Tech" | "Travel" | "Home" | "Revenu"
+// Literal union
+T Cat = "Food" | "Tech" | "Travel" | "Home" | "Income"
 
-// Interface objet avec champ optionnel
+// Object interface with optional field
 T Tx { id: num, title: str, cat: Cat, amt: num, note?: str }
 
-// Générique
+// Generic
 T ApiResult<A> { items: A[], total: num, nextCursor?: str }
 
 // Intersection & Utility Type
 T TxPreview = Pick<Tx, "id" | "title"> & { highlight: bool }
 ```
 
-## 3. Vérification statique de bout en bout
+## 3. End-to-End Static Verification
 
-Le compilateur synthétise une unité TypeScript virtuelle en mémoire et vérifie :
+The compiler synthesizes a virtual TypeScript unit in memory and verifies:
 
-1. **Initialisateurs de signaux** : `$0: num = "oops"` → erreur `MTRX_TS_2322`.
-2. **Signaux calculés (`=$n`)** : vérifie le type retourné par l'expression dérivée.
-3. **Endpoints typés (`0<Offer[]>:"/api/..."`) & Micro-templates (`§2:{...}`)** : vérifie que chaque propriété `:.prop` et expression `:.(expr)` existe bien sur le type `Offer` !
-4. **Pipelines locaux (`$4|ƒ(it.amt < 0)|*§1`)** : type automatiquement la variable `it` à partir du type élément de `$4`.
-5. **Fonctions `fn` et blocs `ts{ ... }`** : permet d'écrire n'importe quelle logique TypeScript avancée (classes, enums, décorateurs, `async/await`, type guards) avec compilation ES2022 via `ts.transpileModule`.
+1. **Signal initializers**: `$0: num = "oops"` → error `MTRX_TS_2322`.
+2. **Computed signals (`=$n`)**: checks the return type of the derived expression.
+3. **Typed endpoints (`0<Offer[]>:"/api/..."`) & Micro-templates (`§2:{...}`)**: verifies that every `:.prop` property and `:.(expr)` expression actually exists on type `Offer`!
+4. **Local pipelines (`$4|ƒ(it.amt < 0)|*§1`)**: automatically types `it` from the element type of `$4`.
+5. **`fn` functions and `ts{ ... }` blocks**: lets you write any advanced TypeScript logic (classes, enums, decorators, `async/await`, type guards) compiled to ES2022 via `ts.transpileModule`.
 
-## 4. Coercition booléenne intelligente (`~n`)
+## 4. Smart Boolean Coercion (`~n`)
 
-Pour économiser les tokens IA, MTRX autorise `~2 = 1` et `~2 = 0` sur les signaux booléens : le compilateur réécrit automatiquement ces assignations en `true` / `false` stricts, garantissant la conformité TypeScript `boolean`.
+To save AI tokens, MTRX allows `~2 = 1` and `~2 = 0` on boolean signals: the compiler automatically rewrites those assignments to strict `true` / `false`, guaranteeing TypeScript `boolean` conformance.
 
-## 5. Interopérabilité `.d.ts` et Vite
+## 5. `.d.ts` and Vite Interoperability
 
-Chaque compilation produit un fichier `.d.ts` exportant les types définis dans le fichier `.mtrx` ainsi que la fonction `mount(target)`. Avec `vite-plugin-mtrx`, un fichier `.mtrx` s'importe directement depuis n'importe quel fichier `.ts`/`.tsx`.
+Every compilation produces a `.d.ts` file exporting the types defined in the `.mtrx` file as well as the `mount(target)` function. With `vite-plugin-mtrx`, a `.mtrx` file can be imported directly from any `.ts`/`.tsx` file.

@@ -226,8 +226,8 @@ describe('Aide-mémoire du skill', () => {
     expect(doc.querySelectorAll('tbody tr')).toHaveLength(2);
     app.signals.$q.set('zzz');
     expect(doc.querySelectorAll('tbody .av')).toHaveLength(0);
-    expect(doc.body.textContent).toContain('Aucune commande pour « zzz ».');
-    expect(text('.card p')[0]).toContain('Payée');
+    expect(doc.body.textContent).toContain('No orders for "zzz".');
+    expect(text('.card p')[0]).toContain('Paid');
   });
 });
 

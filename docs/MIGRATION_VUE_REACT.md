@@ -1,64 +1,64 @@
-# Migration Automatique Vue 3 (TS) & React (TSX) → MTRX
+# Automatic Migration: Vue 3 (TS) & React (TSX) → MTRX
 
-Le package `@mtrx/converter` convertit automatiquement des composants **Vue 3 (`<script setup lang="ts">`)** et **React (`TSX/JSX` + CSS)** vers du code **MTRX** dense, strictement typé, vérifié à la compilation et prêt à être buildé en **SPA ou PWA sans Virtual DOM**.
+The `@mtrx/converter` package automatically converts **Vue 3 (`<script setup lang="ts">`)** and **React (`TSX/JSX` + CSS)** components into dense, strictly typed **MTRX** code, verified at compile time and ready to build as a **Virtual DOM-free SPA or PWA**.
 
 ---
 
-## Commandes CLI
+## CLI Commands
 
 ```bash
-# Convertir un composant Vue 3 + TypeScript
+# Convert a Vue 3 + TypeScript component
 yarn convert:vue examples/vue3-demo/TaskApp.vue
 
-# Convertir un composant React + TypeScript (+ CSS importé automatiquement)
+# Convert a React + TypeScript component (+ automatically imported CSS)
 yarn convert:react examples/react-demo/TaskApp.tsx
 
-# Convertir ET compiler directement en PWA ou SPA autonome
+# Convert AND compile directly into a standalone PWA or SPA
 yarn convert examples/vue3-demo/TaskApp.vue -o out/app.mtrx --build --mode pwa
 yarn convert examples/react-demo/TaskApp.tsx -o out/app.mtrx --build --mode spa
 ```
 
 ---
 
-## Correspondances
+## Mappings
 
-| Vue 3 (TS) | React (TSX) | MTRX produit |
+| Vue 3 (TS) | React (TSX) | Generated MTRX |
 | :--- | :--- | :--- |
-| `interface` / `type` | idem | `T Nom{…}`, `T Nom="a"\|"b"` |
-| `ref` / `reactive` | `useState` | `$nom=…` ou `~nom=0\|1`, le nom d'origine est gardé |
-| tableau d'objets initial | idem | lignes `Type[[1,"A",true],…]` |
-| `computed` | `useMemo`, valeur calculée au rendu | `=$nom=(…)` |
-| `watch` / `watchEffect` / `onMounted` | `useEffect` | `ts{ eff(…) }`, ou une fois au montage |
-| sauvegarde `localStorage` dans un effet | idem | `$x@local("clé")` |
-| `.map(t => t.id===id ? {...t,…} : t)` · `.filter(t => t.id!==id)` | idem | `up(liste,id,…)` · `rm(liste,id)` |
-| `.filter(…).length` · `.reduce((a,x)=>a+…,0)` · recherche par `includes` | idem | `cnt` · `sum` · `has` |
-| `v-if` / `v-else-if` / `v-else` / `v-show` | `&&`, ternaires | `?(a){…}:?(b){…}:{…}` |
-| `v-for` et son message de liste vide | `.map` | `source\|*{emmet}:"vide"` |
-| `<table>` avec `v-for` / `.map` | idem | `source\|*T{"Titre":.champ}` (triable) |
+| `interface` / `type` | same | `T Name{…}`, `T Name="a"\|"b"` |
+| `ref` / `reactive` | `useState` | `$name=…` or `~name=0\|1`, original name preserved |
+| initial array of objects | same | rows `Type[[1,"A",true],…]` |
+| `computed` | `useMemo`, derived value at render | `=$name=(…)` |
+| `watch` / `watchEffect` / `onMounted` | `useEffect` | `ts{ eff(…) }`, or once on mount |
+| `localStorage` save in an effect | same | `$x@local("key")` |
+| `.map(t => t.id===id ? {...t,…} : t)` · `.filter(t => t.id!==id)` | same | `up(list,id,…)` · `rm(list,id)` |
+| `.filter(…).length` · `.reduce((a,x)=>a+…,0)` · `includes` search | same | `cnt` · `sum` · `has` |
+| `v-if` / `v-else-if` / `v-else` / `v-show` | `&&`, ternaries | `?(a){…}:?(b){…}:{…}` |
+| `v-for` and its empty-list message | `.map` | `source\|*{emmet}:"empty"` |
+| `<table>` with `v-for` / `.map` | same | `source\|*T{"Title":.field}` (sortable) |
 | `v-model` | `value` + `onChange` | `I$x:"…"`, `S~x"…"` |
-| groupe de boutons qui règlent un filtre | idem | `C$x["valeur":"Libellé"]` |
-| `@submit.prevent` | `onSubmit` | action du bouton, et sur Entrée dans les champs `I$x:"…"@(…)` |
-| bouton de thème et son effet | idem | `!~isDark->:root"◑"` |
-| balisage sans équivalent court | idem | `html{…}` (aucun `innerHTML`) |
+| button group setting a filter | same | `C$x["value":"Label"]` |
+| `@submit.prevent` | `onSubmit` | button action, and on Enter in inputs `I$x:"…"@(…)` |
+| theme toggle button and its effect | same | `!~isDark->:root"◑"` |
+| markup with no short equivalent | same | `html{…}` (zero `innerHTML`) |
 | `<style>` | `import './App.css'` | `@1{…}` `@0{…}` `css{…}` `@w` `@h` |
 
-## Ce qui reste à reprendre à la main
+## What Remains Manual
 
-Le convertisseur **affiche un avertissement** pour chaque élément qu'il ne reprend pas :
+The converter **prints a warning** for every construct it does not migrate automatically:
 
-- composants enfants, `props`, `emit`, `useContext`, `useReducer` et hooks personnels (seul le composant principal est converti) ;
-- objets modifiés sur place (`t.ok = true` sur un élément de liste) : écrire `$l=up($l,id,{ok:true})` ;
-- listes imbriquées, et événements autres que le clic sur les éléments d'une liste ;
-- `ref` vers un élément, `v-html`, `dangerouslySetInnerHTML`, attributs `{...props}` ;
-- fonction de nettoyage d'un `useEffect`.
+- child components, `props`, `emit`, `useContext`, `useReducer`, and custom hooks (only the main component is converted);
+- in-place object mutations (`t.ok = true` on a list item): write `$l=up($l,id,{ok:true})`;
+- nested lists, and events other than click on list items;
+- element `ref`, `v-html`, `dangerouslySetInnerHTML`, `{...props}` spread attributes;
+- cleanup function returned from `useEffect`.
 
-## Mesures sur les démos incluses (`o200k`)
+## Measurements on Included Demos (`o200k`)
 
-| Source | Avant | MTRX | Écart |
+| Source | Before | MTRX | Diff |
 | :--- | ---: | ---: | ---: |
-| `examples/vue3-demo/TaskApp.vue` | 1 235 | 628 | **−49 %** |
-| `examples/react-demo/TaskApp.tsx` (sans compter son CSS) | 1 056 | 626 | **−41 %** |
+| `examples/vue3-demo/TaskApp.vue` | 1,235 | 628 | **−49%** |
+| `examples/react-demo/TaskApp.tsx` (excluding its CSS) | 1,056 | 626 | **−41%** |
 
-Le fichier MTRX contient aussi le style, alors que la mesure React laisse de côté `App.css`.
+The MTRX file also includes the styles, whereas the React measurement leaves out `App.css`.
 
-Les tests (`packages/converter/tests/converter.test.ts`) exécutent le résultat dans un DOM : les deux démos passent les mêmes assertions, et deux composants plus complets (`tests/fixtures/`) couvrent formulaires, tableaux, conditions enchaînées, sauvegarde et recherche.
+The tests (`packages/converter/tests/converter.test.ts`) execute the output in a DOM: both demos pass the same assertions, and two fuller components (`tests/fixtures/`) cover forms, tables, chained conditions, persistence, and search.

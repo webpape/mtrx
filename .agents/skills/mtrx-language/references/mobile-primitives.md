@@ -1,56 +1,56 @@
-# Primitives Mobiles & SPA MTRX (v2.0)
+# MTRX Mobile & SPA Primitives (v2.0)
 
-Toutes les superpositions mobiles compilent vers l'élément natif HTML `<dialog>` en top-layer, respectant les bonnes pratiques modernes du Web (accessibilité, `Esc`, `overscroll-behavior`, gestes tactiles natifs).
+All mobile overlays compile to the native HTML `<dialog>` top-layer element, following modern web best practices (accessibility, `Esc`, `overscroll-behavior`, native touch gestures).
 
-## 1. Vues SPA (`[V/<route> ...]`) & Barre basse (`[N ...]`)
+## 1. SPA Views (`[V/<route> ...]`) & Bottom Bar (`[N ...]`)
 
 ```mtrx
-[V/home .title"Accueil" ...]
-[V/profile .title"Profil" ...]
-[N >/home"⌂ Accueil" >/profile"☺ Profil"]
+[V/home .title"Home" ...]
+[V/profile .title"Profile" ...]
+[N >/home"⌂ Home" >/profile"☺ Profile"]
 ```
 
-- La première vue `[V/...]` définit la route par défaut.
-- La navigation synchronise automatiquement `location.hash` et `aria-current="page"`.
-- Fonction globale disponible dans les actions : `nav("/explore")`.
+- The first `[V/...]` view defines the default route.
+- Navigation automatically syncs `location.hash` and `aria-current="page"`.
+- Global helper available in actions: `nav("/explore")`.
 
-## 2. Navigation Drawer (`[D~<n>"<Titre>" ...]`)
+## 2. Navigation Drawer (`[D~<n>"<Title>" ...]`)
 
 ```mtrx
 [D~2"Menu"
-  >/home"Accueil"
-  >/settings"Paramètres"
+  >/home"Home"
+  >/settings"Settings"
 ]
 ```
 
-- Utilise `<dialog class="mtrx-drawer">` avec `scroll-snap-type: x mandatory` pour un swipe-to-dismiss fluide natif au doigt.
-- Fondu du backdrop piloté par `animation-timeline: scroll()` avec fallback JS automatique.
-- Tout lien `>/route` à l'intérieur ferme automatiquement le Drawer (`~2 = 0`).
+- Uses `<dialog class="mtrx-drawer">` with `scroll-snap-type: x mandatory` for smooth native swipe-to-dismiss.
+- Backdrop fade driven by `animation-timeline: scroll()` with automatic JS fallback.
+- Any `>/route` link inside automatically closes the Drawer (`~2 = 0`).
 
-## 3. Bottom Sheet (`[B~<n>"<Titre>" ...]`)
+## 3. Bottom Sheet (`[B~<n>"<Title>" ...]`)
 
 ```mtrx
-[B~3"Nouvelle dépense"
+[B~3"New expense"
   ⌨$8:"Description"
-  ⌨$9#num:"Montant"
-  ⚡.primary(addTx(-1))"Ajouter"
+  ⌨$9#num:"Amount"
+  ⚡.primary(addTx(-1))"Add"
 ]
 ```
 
-- Ancré en bas du viewport (`100dvh`) avec `env(safe-area-inset-bottom)`.
-- Poignée tactile `.mtrx-sheet-handle` glissable vers le bas (fermeture au-delà de 80 px), clic extérieur et touche `Esc`.
+- Anchored at the bottom of the viewport (`100dvh`) with `env(safe-area-inset-bottom)`.
+- Tactile `.mtrx-sheet-handle` drag handle (swipe down > 80px to dismiss), outside click, and `Esc` key.
 
-## 4. Modal Dialog (`[O~<n>"<Titre>" ...]`)
+## 4. Modal Dialog (`[O~<n>"<Title>" ...]`)
 
 ```mtrx
-[O~6"Confirmer ?"
-  .muted"Action irréversible."
-  [G.grid2 ⚡~6(0)"Annuler" ⚡.danger(confirmFn())"Supprimer"]
+[O~6"Confirm?"
+  .muted"This action cannot be undone."
+  [G.grid2 ⚡~6(0)"Cancel" ⚡.danger(confirmFn())"Delete"]
 ]
 ```
 
-- Utilise `<dialog closedby="any">` avec fallback pointer-position et confinement du scroll `overscroll-behavior: contain`.
+- Uses `<dialog closedby="any">` with pointer-position fallback and `overscroll-behavior: contain` scroll containment.
 
 ## 5. Toast / Snackbar (`[K$<n>]`)
 
-Déclarer `[K$14]` puis appeler `toast("Opération réussie")` depuis n'importe quelle action `⚡(...)` ou fonction `fn`.
+Declare `[K$14]` then call `toast("Operation succeeded")` from any `⚡(...)` action or `fn` function.

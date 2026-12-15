@@ -63,7 +63,7 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
       .m3-label-sm"Google Material 3 Expressive • MTRX"
       .m3-display-sm"37 Web Components Natifs"
       .m3-body-md"Choisissez une couleur : toute l'interface se recalcule en direct, sans Virtual DOM."
-      html{<div class="m3-swatch-bar"><span class="m3-label-sm">Thème dynamique</span><button class="m3-swatch" style="background:#6750a4" aria-label="Violet" @click="pickSeed('#6750a4','Violet')"></button><button class="m3-swatch" style="background:#006a6a" aria-label="Teal" @click="pickSeed('#006a6a','Teal')"></button><button class="m3-swatch" style="background:#be185d" aria-label="Rose" @click="pickSeed('#be185d','Rose')"></button><button class="m3-swatch" style="background:#15803d" aria-label="Emerald" @click="pickSeed('#15803d','Emerald')"></button><button class="m3-swatch" style="background:#c2410c" aria-label="Amber" @click="pickSeed('#c2410c','Amber')"></button><button class="m3-swatch" style="background:#2563eb" aria-label="Blue" @click="pickSeed('#2563eb','Blue')"></button></div>}
+      html{<div class="m3-swatch-bar"><span class="m3-label-sm">Dynamic theme</span><button class="m3-swatch" style="background:#6750a4" aria-label="Violet" @click="pickSeed('#6750a4','Violet')"></button><button class="m3-swatch" style="background:#006a6a" aria-label="Teal" @click="pickSeed('#006a6a','Teal')"></button><button class="m3-swatch" style="background:#be185d" aria-label="Rose" @click="pickSeed('#be185d','Rose')"></button><button class="m3-swatch" style="background:#15803d" aria-label="Emerald" @click="pickSeed('#15803d','Emerald')"></button><button class="m3-swatch" style="background:#c2410c" aria-label="Amber" @click="pickSeed('#c2410c','Amber')"></button><button class="m3-swatch" style="background:#2563eb" aria-label="Blue" @click="pickSeed('#2563eb','Blue')"></button></div>}
    ]
 
    M3.banner("Mode adaptatif : "+$bp.toUpperCase()+" ("+$vw+"×"+$vh+"px)",~side=1)"Ouvrir Side Sheet"
@@ -83,8 +83,8 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
          ]
          M3.div
          [G.m3-demo-row
-            M3.split(toast("Publié"),toast($ev.detail.value))"ic:send Publier"["Planifier","Brouillon","Exporter PWA"]
-            M3.ibtn.tonal.toggle.selected(toast($ev.detail.selected?"Ajouté aux favoris":"Retiré"))"ic:heart Favori"
+            M3.split(toast("Published"),toast($ev.detail.value))"ic:send Publish"["Schedule","Draft","Export PWA"]
+            M3.ibtn.tonal.toggle.selected(toast($ev.detail.selected?"Added to favorites":"Removed"))"ic:heart Favorite"
             [M3.tip"Infobulle M3 Expressive" M3.ibtn.outlined"ic:info Info"]
          ]
          [G.m3-card-foot
@@ -98,7 +98,7 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
       [M3.card.filled
          [G.m3-card-head
             .m3-title-lg"Loading Morph & Wavy Progress"
-            .m3-body-md"Indicateurs animés synchronisés en direct au signal."
+            .m3-body-md"Animated indicators synced live to the signal."
          ]
          [G.m3-demo-row.m3-nowrap
             M3.load
@@ -116,8 +116,8 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
 
    [G.m3-toolbar-wrap
       [M3.toolbar.vibrant
-         M3.ibtn(toast("Édition"))"ic:edit Éditer"
-         M3.ibtn(toast("Copié"))"ic:copy Copier"
+         M3.ibtn(toast("Edit"))"ic:edit Edit"
+         M3.ibtn(toast("Copied"))"ic:copy Copy"
          M3.btn.filled.sm(~dlg=1)"Dialogue"
          M3.menu(toast($ev.detail.value))"Plus ▾"["Dupliquer","Partager","Exporter"]
       ]
@@ -129,21 +129,21 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
    [G.m3-cols
       [M3.card.outlined
          [G.m3-card-head
-            .m3-title-lg"Champs & Sélecteurs"
-            .m3-body-md"Text fields flottants, sélecteur et date/heure natifs."
+            .m3-title-lg"Inputs & Pickers"
+            .m3-body-md"Floating text fields, native select, and date/time pickers."
          ]
          M3.tf.outlined$proj"Nom du projet""Champ outlined avec label flottant"
          M3.tf.filled"Email""Variante filled M3"
-         M3.sel(toast("Build: "+$ev.target.value))["PWA Installable","SPA Ultra-léger","Bundle Inline"]"Mode de build"
+         M3.sel(toast("Build: "+$ev.target.value))["Installable PWA","Ultra-light SPA","Inline Bundle"]"Build mode"
          [G.m3-split2 M3.date$dt"Date" M3.time$tm"Heure"]
       ]
       [M3.card.elevated
          [G.m3-card-head
-            .m3-title-lg"Sélection Expressive"
+            .m3-title-lg"Expressive Selection"
             .m3-body-md"Interrupteurs, cases, radios et filter chips."
          ]
-         M3.sw.checked(toast($ev.detail.checked?"Activé":"Désactivé"))"Couleur dynamique OKLCH"
-         M3.sw"Physique à ressorts"
+         M3.sw.checked(toast($ev.detail.checked?"Enabled":"Disabled"))"OKLCH dynamic color"
+         M3.sw"Spring physics"
          M3.div.inset
          [G.m3-demo-row M3.cb.checked"TypeScript strict" M3.cb.ind"Mode hybride"]
          [G.m3-demo-row M3.radio.checked("density","expressive")"Expressive" M3.radio("density","compact")"Compact"]
@@ -158,27 +158,27 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
       [M3.carousel
          [M3.card.filled(toast("Carte 1"))
             M3.shape.cookie.m3-shape
-            .m3-headline-sm"Morphing Fluide" .m3-body-md"Coins animés sur pression & sélection."]
+            .m3-headline-sm"Fluid Morphing" .m3-body-md"Animated corners on press & selection."]
          [M3.card.filled(toast("Carte 2"))
             M3.shape.clover.m3-shape
-            .m3-headline-sm"Dynamic Tones" .m3-body-md"Palette complète dérivée de --md-seed."]
+            .m3-headline-sm"Dynamic Tones" .m3-body-md"Full palette derived from --md-seed."]
          [M3.card.filled(toast("Carte 3"))
             M3.shape.flower.m3-shape
-            .m3-headline-sm"Spring Physics" .m3-body-md"Courbes à ressort naturelles et rapides."]
+            .m3-headline-sm"Spring Physics" .m3-body-md"Natural, snappy spring curves."]
       ]
    }
    ?($tab==="1"){
       [M3.list
          M3.li("ic:sidebar","Navigation Drawer","Glissement tactile scroll-snap","Actif")
          M3.li("ic:layers","Bottom Sheet & Side Sheet","Top-layer natif <dialog>","Actif")
-         M3.li("ic:bolt","Floating Toolbar & FAB Menu","Nouveautés Material 3 Expressive","M3E")
+         M3.li("ic:bolt","Floating Toolbar & FAB Menu","Material 3 Expressive highlights","M3E")
       ]
    }
    ?($tab==="2"){
       [M3.card.outlined
          [G.m3-card-head
             .m3-title-lg"Badges & Overlays Top-Layer"
-            .m3-body-md"Indicateurs de statut et fenêtres natives <dialog>."
+            .m3-body-md"Status indicators and native <dialog> windows."
          ]
          [G.m3-demo-row .m3-title-md"Notifications" M3.badge"99+" .m3-title-md"Statut live" M3.badge.dot]
          M3.div
@@ -189,7 +189,7 @@ fn pickSeed(hex:str,name:str)=>(setM3Seed(hex),toast("Palette: "+name))
 
 [N >/actions"ic:sparkles Expressive" >/inputs"ic:sliders Inputs" >/layout"ic:layers Layout"]
 [D~drw"Material 3 Expressive" *N !.primary.block(~drw=0;~side=1)"Ouvrir Side Sheet"]
-[B~sheet"M3E Bottom Sheet" .muted"Glissez la poignée vers le bas pour fermer." M3.tf.outlined"Note rapide" M3.btn.filled(~sheet=0;toast("Enregistré"))"Enregistrer"]
-[O~dlg"M3 Expressive Dialog" .muted"Dialogue modal natif avec light-dismiss et confinement du scroll." [G.grid2 !~dlg(0)"Annuler" !.primary(~dlg=0;toast("Confirmé"))"Confirmer"]]
-[M3.side~side"Inspecteur M3E" .m3-body-md"Panneau latéral droit Material 3 Expressive en top-layer natif." M3.div M3.sw.checked"Inspecteur réactif" M3.btn.tonal(~side=0)"Fermer"]
+[B~sheet"M3E Bottom Sheet" .muted"Drag the handle down to dismiss." M3.tf.outlined"Quick note" M3.btn.filled(~sheet=0;toast("Saved"))"Save"]
+[O~dlg"M3 Expressive Dialog" .muted"Native modal dialog with light-dismiss and scroll containment." [G.grid2 !~dlg(0)"Cancel" !.primary(~dlg=0;toast("Confirmed"))"Confirm"]]
+[M3.side~side"M3E Inspector" .m3-body-md"Material 3 Expressive right side sheet in native top-layer." M3.div M3.sw.checked"Reactive inspector" M3.btn.tonal(~side=0)"Close"]
 [K$msg]

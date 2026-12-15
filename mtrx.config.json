@@ -8,7 +8,7 @@
   "strictTypeCheck": true,
   "pwa": {
     "shortName": "MTRX Flow",
-    "description": "Application mobile financière & budget ultra-rapide écrite en MTRX (0 Virtual DOM)",
+    "description": "Ultra-fast finance & budget mobile app written in MTRX (0 Virtual DOM)",
     "themeColor": "#6366f1",
     "backgroundColor": "#090d16",
     "display": "standalone",

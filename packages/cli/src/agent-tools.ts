@@ -132,16 +132,16 @@ T Task { id: num, title: str, done: bool }
 ~dark@local("starter-dark"): bool = 1
 $draft: str[req,min=2] = ""
 $tasks@local("starter-tasks"): Task[] = Task[
-  [1, "Découvrir MTRX (Minimal Token Reactive eXpression)", true],
-  [2, "Construire ma première app sans Virtual DOM", false]
+  [1, "Explore MTRX (Minimal Token Reactive eXpression)", true],
+  [2, "Build my first Virtual DOM-free app", false]
 ]
 =$remaining: num = (cnt($tasks, (t: Task) => !t.done))
 
 fn addTask() {
-  if (!valid("$draft")) return toast("Entrez au moins 2 caractères");
+  if (!valid("$draft")) return toast("Enter at least 2 characters");
   $tasks = [{ id: Date.now(), title: $draft.trim(), done: false }, ...$tasks];
   $draft = "";
-  toast("Tâche ajoutée ✓");
+  toast("Task added ✓");
 }
 fn toggleTask(id: num) => ($tasks = $tasks.map((t: Task) => (t.id === id ? { ...t, done: !t.done } : t)))
 fn removeTask(id: num) => ($tasks = rm($tasks, id))
@@ -149,8 +149,8 @@ fn removeTask(id: num) => ($tasks = rm($tasks, id))
 [H L"✦ MTRX Starter" !~dark->:root"◑"]
 [M
   [G.card
-    =.title("Mes tâches (" + $remaining + " restantes)")
-    [G.row I$draft:"Nouvelle tâche..." !.primary(addTask())"Ajouter"]
+    =.title("My tasks (" + $remaining + " remaining)")
+    [G.row I$draft:"New task..." !.primary(addTask())"Add"]
   ]
   $tasks|*§1
 ]
@@ -169,31 +169,31 @@ T Item { id: num, title: str, status: str }
 $q: str = ""
 $title: str[req,min=2] = ""
 $items@local("m3e-items"): Item[] = Item[
-  [1, "Design System OKLCH", "Actif"],
-  [2, "DataGrid Réactif", "En cours"],
-  [3, "PWA Hors-ligne", "Prêt"]
+  [1, "OKLCH Design System", "Active"],
+  [2, "Reactive DataGrid", "In progress"],
+  [3, "Offline PWA", "Ready"]
 ]
 =$filtered: Item[] = ($items.filter((i: Item) => !$q.trim() || has(i.title, $q)))
 
 fn addItem() {
-  if (!valid("$title")) return toast("Titre requis (min 2 car.)");
-  $items = [{ id: Date.now(), title: $title.trim(), status: "Actif" }, ...$items];
-  $title = ""; ~sheet = 0; toast("Élément créé ✓");
+  if (!valid("$title")) return toast("Title required (min 2 chars)");
+  $items = [{ id: Date.now(), title: $title.trim(), status: "Active" }, ...$items];
+  $title = ""; ~sheet = 0; toast("Item created ✓");
 }
 
-[H L"✦ MTRX M3E" M3.btn.filled.sm(~sheet=1)"ic:plus""Nouveau" !~dark->:root"◑"]
+[H L"✦ MTRX M3E" M3.btn.filled.sm(~sheet=1)"ic:plus""New" !~dark->:root"◑"]
 [V/home
   [M3.card.hero
     .m3-label-sm"MTRX • Minimal Token Reactive eXpression"
     .m3-display-sm"Material 3 Expressive"
-    .m3-body-md"Zéro Virtual DOM, couleur dynamique OKLCH et HMR sub-milliseconde."
+    .m3-body-md"Zero Virtual DOM, OKLCH dynamic color, and sub-millisecond HMR."
   ]
-  M3.search$q"Rechercher..."
+  M3.search$q"Search..."
   $filtered|*§1
 ]
 [V/settings
   [M3.card.elevated
-    .m3-title-lg"Thème dynamique"
+    .m3-title-lg"Dynamic theme"
     [G.row
       M3.btn.filled(setM3Seed("#6750a4"))"Violet"
       M3.btn.tonal(setM3Seed("#006a6a"))"Teal"
@@ -201,8 +201,8 @@ fn addItem() {
     ]
   ]
 ]
-[N >/home"ic:dashboard Accueil" >/settings"ic:settings Réglages"]
-[B~sheet"Nouvel élément" M3.tf.outlined$title"Titre""Min 2 caractères" M3.btn.filled(addItem())"ic:check""Enregistrer"]
+[N >/home"ic:dashboard Home" >/settings"ic:settings Settings"]
+[B~sheet"New item" M3.tf.outlined$title"Title""Min 2 characters" M3.btn.filled(addItem())"ic:check""Save"]
 [K$msg]
 
 §1:{article.card>(div.mtrx-g.between>(strong:.title+span.badge:.status))}
@@ -211,7 +211,7 @@ fn addItem() {
   fullstack: {
     'models.mtrx': `T Note { id: num, title: str, tag: str }
 `,
-    'app.mtrx': `// MTRX Full-Stack Starter (Multi-fichiers + API co-localisée + Persistance)
+    'app.mtrx': `// MTRX Full-Stack Starter (Multi-file + Co-located API + Persistence)
 use m3e{seed:#006a6a}
 use "./models.mtrx"
 
@@ -219,12 +219,12 @@ use "./models.mtrx"
 $q@url("q"): str = ""
 $title: str[req,min=3] = ""
 $notes@local("fs-notes"): Note[] = Note[
-  [1, "API co-localisée dans .mtrx", "Backend"],
-  [2, "Persistance @local et @url", "Client"]
+  [1, "Co-located API in .mtrx", "Backend"],
+  [2, "@local and @url persistence", "Client"]
 ]
 
 ts{
-  const SERVER_NOTES: Note[] = [{ id: 100, title: "Serveur Edge MTRX actif", tag: "API" }];
+  const SERVER_NOTES: Note[] = [{ id: 100, title: "MTRX Edge Server active", tag: "API" }];
 }
 api GET /api/notes<Note[]> => { return SERVER_NOTES; }
 api POST /api/notes<Note> => {
@@ -234,20 +234,20 @@ api POST /api/notes<Note> => {
 }
 
 afn saveNote() {
-  if (!valid("$title")) return toast("Titre min 3 caractères");
+  if (!valid("$title")) return toast("Title min 3 characters");
   const item: Note = { id: Date.now(), title: $title.trim(), tag: "Local" };
   $notes = [item, ...$notes];
   try { await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) }); } catch {}
-  $title = ""; ~sheet = 0; toast("Enregistré ✓");
+  $title = ""; ~sheet = 0; toast("Saved ✓");
 }
 
 [H L"✦ MTRX Full-Stack" M3.btn.filled.sm(~sheet=1)"ic:plus""Note" !~dark->:root"◑"]
 [V/home
-  M3.search$q"Rechercher (?q=)..."
+  M3.search$q"Search (?q=)..."
   $notes|ƒ(has(it.title,$q))|*§1
 ]
 [N >/home"ic:dashboard Notes"]
-[B~sheet"Nouvelle note" M3.tf.outlined$title"Titre""Min 3 car." M3.btn.filled(saveNote())"ic:check""Enregistrer"]
+[B~sheet"New note" M3.tf.outlined$title"Title""Min 3 chars" M3.btn.filled(saveNote())"ic:check""Save"]
 [K$msg]
 
 §1:{article.card>(div.mtrx-g.between>(strong:.title+span.badge:.tag))}

@@ -746,11 +746,11 @@ ${hasViews && hasBottomNav && !hasAside ? `/* Desktop: the bottom bar becomes a 
       }
       if (v.min !== undefined) {
         lines.push(`      if (typeof _v === "number" && _v < ${v.min}) return "Minimum ${v.min}";`);
-        lines.push(`      if (typeof _v === "string" && _v.trim().length > 0 && _v.trim().length < ${v.min}) return "Minimum ${v.min} caractères";`);
+        lines.push(`      if (typeof _v === "string" && _v.trim().length > 0 && _v.trim().length < ${v.min}) return "Minimum ${v.min} characters";`);
       }
       if (v.max !== undefined) {
         lines.push(`      if (typeof _v === "number" && _v > ${v.max}) return "Maximum ${v.max}";`);
-        lines.push(`      if (typeof _v === "string" && _v.length > ${v.max}) return "Maximum ${v.max} caractères";`);
+        lines.push(`      if (typeof _v === "string" && _v.length > ${v.max}) return "Maximum ${v.max} characters";`);
       }
       if (v.email) {
         lines.push(`      if (typeof _v === "string" && _v.trim() && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(_v.trim())) return "Adresse email invalide";`);
@@ -1543,7 +1543,7 @@ ${hasViews && hasBottomNav && !hasAside ? `/* Desktop: the bottom bar becomes a 
     const sv = signalVarName(node.signal);
     lines.push(`${indent}const ${v} = _el("button", "mtrx-btn icon ghost${node.label === '◑' ? ' mtrx-theme' : ''}");`);
     lines.push(`${indent}${v}.type = "button";`);
-    lines.push(`${indent}${v}.setAttribute("aria-label", "Basculer le thème");`);
+    lines.push(`${indent}${v}.setAttribute("aria-label", "Toggle theme");`);
     this.emitLabel(v, node.label, lines, indent);
     lines.push(`${indent}eff(() => {`);
     lines.push(`${indent}  const _dark = Boolean(${sv}.get());`);
@@ -1848,7 +1848,7 @@ ${hasViews && hasBottomNav && !hasAside ? `/* Desktop: the bottom bar becomes a 
       push(`let ${pager}i = 0, ${pager}f; const ${pager}s = sig(0);`);
       push(`const ${pager} = _el("nav", "mtrx-pager"), ${pager}t = _el("span"), ${pager}a = _el("button"), ${pager}z = _el("button");`);
       push(`${pager}.setAttribute("aria-label", "Pagination"); ${pager}t.setAttribute("aria-live", "polite");`);
-      push(`${pager}a.type = ${pager}z.type = "button"; ${pager}a.textContent = "‹"; ${pager}z.textContent = "›"; ${pager}a.setAttribute("aria-label", "Page précédente"); ${pager}z.setAttribute("aria-label", "Page suivante");`);
+      push(`${pager}a.type = ${pager}z.type = "button"; ${pager}a.textContent = "‹"; ${pager}z.textContent = "›"; ${pager}a.setAttribute("aria-label", "Previous page"); ${pager}z.setAttribute("aria-label", "Next page");`);
       push(`${pager}a.addEventListener("click", () => { ${pager}i--; ${pager}s.set(${pager}s.get() + 1); });`);
       push(`${pager}z.addEventListener("click", () => { ${pager}i++; ${pager}s.set(${pager}s.get() + 1); });`);
       push(`${pager}.append(${pager}t, ${pager}a, ${pager}z); ${parentVar}.appendChild(${pager});`);
@@ -1948,14 +1948,14 @@ ${hasViews && hasBottomNav && !hasAside ? `/* Desktop: the bottom bar becomes a 
       push('  }');
       push('  if (_s === "error") {');
       push('    const _er = _el("div", "mtrx-err");');
-      push('    const _em = _el("span"); _em.textContent = "Erreur de chargement réseau"; _er.appendChild(_em);');
+      push('    const _em = _el("span"); _em.textContent = "Network loading error"; _er.appendChild(_em);');
       if (hasRetry) {
-        push(`    const _rb = _el("button", "mtrx-btn pill"); _rb.type = "button"; _rb.textContent = "↻ Réessayer"; _rb.addEventListener("click", ${runFn}); _er.appendChild(_rb);`);
+        push(`    const _rb = _el("button", "mtrx-btn pill"); _rb.type = "button"; _rb.textContent = "↻ Retry"; _rb.addEventListener("click", ${runFn}); _er.appendChild(_rb);`);
       }
       push(`    ${place('_er')}`);
       push('    return;');
       push('  }');
-      emitRows(`${data}.get()`, node.empty ?? 'Aucun résultat');
+      emitRows(`${data}.get()`, node.empty ?? 'No results');
       push('});');
     } else {
       // Synchronous fine-grained reactive list pipeline (e.g. `$4|ƒ(it.cat===$6)|*§1`)

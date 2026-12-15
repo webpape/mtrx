@@ -66,7 +66,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
   }
 
   const main = components.find((c) => c.name === exported) ?? components.find((c) => c.main) ?? components[components.length - 1];
-  for (const c of components) if (c !== main) out.warn(`Le composant « ${c.name} » n'est pas converti : le réécrire avec C ${c.name}(…){…}.`);
+  for (const c of components) if (c !== main) out.warn(`Component "${c.name}" is not converted: rewrite it with C ${c.name}(…){…}.`);
   for (const [name, fn] of helpers) out.declareFn(name, fn);
 
   // --------------------------------------------------------------------------
@@ -118,7 +118,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
       return;
     }
     if (!ts.isIdentifier(d.name)) {
-      out.warn(`Déclaration non reprise : ${d.getText(sf).slice(0, 60)}`);
+      out.warn(`Skipped declaration: ${d.getText(sf).slice(0, 60)}`);
       return;
     }
     const name = d.name.text;
@@ -130,7 +130,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
     const fn = asFunction(init);
     if (fn) local.push([name, fn]);
     else if (isHook(init, 'useMemo')) signals.register({ name, kind: 'val', isComputed: true, initializer: `(${init.arguments[0].getText(sf)})()` });
-    else if (ts.isCallExpression(init) && /^use[A-Z]/.test(init.expression.getText(sf))) out.warn(`Hook « ${init.expression.getText(sf)} » sans équivalent direct : à reprendre à la main.`);
+    else if (ts.isCallExpression(init) && /^use[A-Z]/.test(init.expression.getText(sf))) out.warn(`Hook "${init.expression.getText(sf)}" has no direct equivalent: migrate manually.`);
     // A plain value recomputed at each render
     else signals.register({ name, kind: 'val', isComputed: true, initializer: init.getText(sf) });
   }
@@ -143,7 +143,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
     let body = cb.body.getText(sf);
     if (ts.isBlock(cb.body)) {
       const kept = cb.body.statements.filter((s) => !ts.isReturnStatement(s));
-      if (kept.length < cb.body.statements.length) out.warn('useEffect : la fonction de nettoyage renvoyée n\'est pas reprise.');
+      if (kept.length < cb.body.statements.length) out.warn('useEffect: returned cleanup function is not migrated.');
       body = `{${kept.map((s) => s.getText(sf)).join('\n')}}`;
     }
     const deps = call.arguments[1];
@@ -180,7 +180,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
     const tag = open.tagName.getText(sf);
     const el: ElementView = { kind: 'el', tag, classes: [], attrs: [], events: [], children: ts.isJsxElement(node) ? children(node.children, scope) : [] };
     if (/^[A-Z]/.test(tag)) {
-      out.warn(`<${tag}> : composant à reprendre, seul son contenu est converti.`);
+      out.warn(`<${tag}>: component needs manual migration, only its children are converted.`);
       el.tag = 'div';
     }
     for (const prop of open.attributes.properties) {
@@ -193,7 +193,7 @@ export function convertReactToMtrx(source: string, options: ReactConvertOptions 
       const expr = init && ts.isJsxExpression(init) ? init.expression && unwrap(init.expression) : undefined;
       const text = init && ts.isStringLiteral(init) ? decodeEntities(init.text) : expr && ts.isStringLiteralLike(expr) ? expr.text : undefined;
       if (raw === 'key' || raw === 'ref' || raw === 'dangerouslySetInnerHTML') {
-        if (raw !== 'key') out.warn(`<${tag}> : « ${raw} » non repris.`);
+        if (raw !== 'key') out.warn(`<${tag}>: "${raw}" not migrated.`);
       } else if (raw === 'className' || raw === 'class') {
         if (text !== undefined) el.classes.push(...text.split(/\s+/).filter(Boolean));
         else if (expr) {

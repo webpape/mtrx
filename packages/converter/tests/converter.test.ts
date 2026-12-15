@@ -60,12 +60,12 @@ function runTaskAppBehaviorAssertions(doc: Document, app: { unmount(): void }) {
   expect(doc.querySelectorAll('article.tx.done')).toHaveLength(1);
 
   // 2. Add a new task via controlled input + "Ajouter" button -> 4 tasks, 3 restantes
-  const addInput = doc.querySelector('input[placeholder="Nouvelle tâche..."]') as HTMLInputElement;
+  const addInput = doc.querySelector('input[placeholder="New task..."]') as HTMLInputElement;
   addInput.value = 'Déployer en production';
   addInput.dispatchEvent(new doc.defaultView!.Event('input'));
 
   const addBtn = Array.from(doc.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
-    (b) => b.textContent?.trim() === 'Ajouter'
+    (b) => b.textContent?.trim() === 'Add'
   )!;
   addBtn.click();
 
@@ -159,7 +159,7 @@ describe('Vue 3 (TS) & React (TSX) → MTRX Converters', () => {
       expect(mtrx).toContain('C$filter["all":"Toutes","active":"Actives","done":"Faites"]');
       expect(mtrx).toContain('!~isDark->:root"◑"');
       expect(mtrx).toContain('$tasks=up($tasks,id,t=>({done:!t.done}))');
-      expect(mtrx).toContain('}:"Aucune tâche correspondante."');
+      expect(mtrx).toContain('}:"No matching tasks."');
       expect(mtrx).not.toMatch(/html\{|⌨|⚡|§/);
       // The committed demo is the converter's own output
       expect(fs.readFileSync(path.join(ROOT_DIR, file.replace(/\.\w+$/, '.mtrx')), 'utf-8')).toBe(mtrx);
@@ -271,12 +271,12 @@ export default function App(){
   return <main><Badge n={a}/><ul>{[1].map(x=><li onMouseEnter={()=>setA(x)}>{[2].map(y=><i>{y}</i>)}</li>)}</ul></main>
 }`);
     const all = react.warnings.join('\n');
-    for (const word of ['Badge', 'useContext', 'mouseenter', 'Liste imbriquée']) expect(all).toContain(word);
+    for (const word of ['Badge', 'useContext', 'mouseenter', 'Nested list']) expect(all).toContain(word);
     const vue = convertVueToMtrx(`<script setup lang="ts">
 import {ref} from 'vue'
 const props=defineProps<{a:string}>(); const l=ref([{id:1,ok:false}])
 function f(){ const t=l.value[0]; t.ok=true }
 </script><template><div v-html="l"></div></template>`);
-    for (const word of ['defineProps', 'sur place', 'v-html']) expect(vue.warnings.join('\n')).toContain(word);
+    for (const word of ['defineProps', 'in place', 'v-html']) expect(vue.warnings.join('\n')).toContain(word);
   });
 });

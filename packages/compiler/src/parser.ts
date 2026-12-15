@@ -1724,7 +1724,7 @@ export class MtrxParser {
     const branch = this.parseRenderBranch();
     if (!branch) return null;
 
-    // Empty state: $xs|*#1:"Aucun résultat"
+    // Empty state: $xs|*#1:"No results"
     let empty: string | undefined;
     if (this.check(TokenType.COLON) && this.peekAt(1)?.type === TokenType.STRING) {
       this.advance();

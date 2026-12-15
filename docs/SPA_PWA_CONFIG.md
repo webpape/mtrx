@@ -1,8 +1,8 @@
-# Configuration SPA / PWA & Serveur HMR Ultra-Rapide
+# SPA / PWA Configuration & Ultra-Fast HMR Server
 
-## 1. Fichier `mtrx.config.json`
+## 1. `mtrx.config.json` File
 
-Un seul fichier JSON à la racine pilote le serveur de développement et le build de production :
+A single JSON file at the root drives both the dev server and the production build:
 
 ```json
 {
@@ -15,7 +15,7 @@ Un seul fichier JSON à la racine pilote le serveur de développement et le buil
   "strictTypeCheck": true,
   "pwa": {
     "shortName": "MTRX Flow",
-    "description": "Application mobile ultra-rapide écrite en MTRX",
+    "description": "Ultra-fast mobile app written in MTRX",
     "themeColor": "#6366f1",
     "backgroundColor": "#090d16",
     "display": "standalone",
@@ -25,40 +25,40 @@ Un seul fichier JSON à la racine pilote le serveur de développement et le buil
 }
 ```
 
-### Configuration propre à une application
+### App-specific configuration
 
-Avec `--entry chemin/app.mtrx`, le `mtrx.config.json` placé à côté de ce fichier complète celui de la racine (titre, identité PWA, mode...). Ses champs `entry` et `port` sont ignorés, et les options de la CLI restent prioritaires.
+With `--entry path/app.mtrx`, a `mtrx.config.json` next to that file overrides the root one (title, PWA identity, mode, etc.). Its `entry` and `port` fields are ignored, and CLI flags always take precedence.
 
-## 2. Mode `spa` vs Mode `pwa`
+## 2. `spa` Mode vs `pwa` Mode
 
-| Artefact généré | `"mode": "spa"` | `"mode": "pwa"` |
+| Generated Artifact | `"mode": "spa"` | `"mode": "pwa"` |
 | :--- | :---: | :---: |
 | `index.html` + `app.js` + `app.css` + `app.d.ts` | ✅ | ✅ |
-| `404.html` (fallback SPA pour hébergement statique) | ✅ | ✅ |
+| `404.html` (SPA fallback for static hosting) | ✅ | ✅ |
 | `manifest.webmanifest` (installable iOS / Android / Desktop) | ❌ | ✅ |
-| `sw.js` (Service Worker précaché + mode hors-ligne) | ❌ | ✅ |
-| `icon-192.svg` & `icon-512.svg` (icônes vectorielles maskable) | ❌ | ✅ |
-| Balises `<meta apple-mobile-web-app-*>` & enregistrement SW | ❌ | ✅ |
+| `sw.js` (precached Service Worker + offline mode) | ❌ | ✅ |
+| `icon-192.svg` & `icon-512.svg` (maskable vector icons) | ❌ | ✅ |
+| `<meta apple-mobile-web-app-*>` tags & SW registration | ❌ | ✅ |
 
-Options CLI rapides :
+Quick CLI options:
 
 ```bash
-yarn build:spa              # Compile en SPA
-yarn build:pwa              # Compile en PWA
-yarn build --inline         # Empaquette tout dans un unique index.html autonome
+yarn build:spa              # Compile as SPA
+yarn build:pwa              # Compile as PWA
+yarn build --inline         # Bundle everything into a single standalone index.html
 ```
 
-## 3. Pourquoi `yarn dev` est plus rapide que Vite
+## 3. Why `yarn dev` is Faster than Vite
 
-Vite doit résoudre un graphe ES modules, pré-bundler `node_modules` via esbuild et traverser plusieurs plugins par fichier.
-Le serveur `mtrx dev` supprime toute cette couche :
+Vite has to resolve an ES module graph, pre-bundle `node_modules` via esbuild, and run multiple plugins per file.
+The `mtrx dev` server eliminates that entire layer:
 
-1. **Démarrage à froid < 20 ms** (serveur HTTP Node natif + compilation en mémoire).
-2. **Recompilation sub-milliseconde à quelques millisecondes** (`0.055 ms` pour `pulse.mtrx`, `2.88 ms` pour l'application mobile complète).
-3. **HMR Stateful via SSE** : à chaque sauvegarde, seul le module `/__mtrx_app.js` est réimporté et le CSS mis à jour en place, tout en **conservant tous les signaux en mémoire** (`window.__MTRX_STATE__`) — votre onglet actif, vos filtres, vos champs saisis et vos items ajoutés restent intacts.
-4. **Type-checking asynchrone non-bloquant** : la vérification TypeScript stricte s'exécute immédiatement après l'envoi du patch HMR et affiche un overlay d'erreur uniquement si un défaut de type est détecté.
+1. **Cold start < 20 ms** (native Node HTTP server + in-memory compilation).
+2. **Sub-millisecond to few-millisecond recompilation** (`0.055 ms` for `pulse.mtrx`, `2.88 ms` for the full mobile app).
+3. **Stateful HMR via SSE**: on every save, only `/__mtrx_app.js` is re-imported and CSS is updated in place while **preserving all signals in memory** (`window.__MTRX_STATE__`) — your active tab, filters, typed inputs, and added items stay intact.
+4. **Non-blocking async type-checking**: strict TypeScript checking runs immediately after sending the HMR patch and displays an error overlay only if a type error is detected.
 
-## 4. Intégration dans un projet Vite existant
+## 4. Integrating into an Existing Vite Project
 
 ```ts
 // vite.config.ts

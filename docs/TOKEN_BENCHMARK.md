@@ -1,40 +1,40 @@
-# Rapport d'Optimisation des Tokens IA (Benchmark BPE Réel)
+# AI Token Optimization Report (Real BPE Benchmark)
 
-Les mesures ci-dessous sont exécutées localement et de manière reproductible via `yarn bench` en utilisant les tokenizers BPE réels **`o200k_base`** (modèles GPT-4o / récents) et **`cl100k_base`** via `gpt-tokenizer`.
+The measurements below are run locally and reproducibly via `yarn bench` using the real **`o200k_base`** (GPT-4o / recent models) and **`cl100k_base`** BPE tokenizers via `gpt-tokenizer`.
 
 ---
 
-## 1. Application de référence : Pulse (Recherche + Debounce 300ms + AbortController + 3 Squelettes + Retry + Thème)
+## 1. Reference App: Pulse (Search + 300ms Debounce + AbortController + 3 Skeletons + Retry + Theme)
 
-| Implémentation | Lignes | Caractères | Tokens (`o200k`) | Tokens (`cl100k`) | Gain vs React+TS+CSS |
+| Implementation | Lines | Characters | Tokens (`o200k`) | Tokens (`cl100k`) | Savings vs React+TS+CSS |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| React + TypeScript (TSX seul) | 109 | 3 116 | 756 | 724 | — |
-| React + TypeScript + CSS (complet) | 168 | 4 095 | **1 108** | **1 076** | Référence (1.00×) |
-| **MTRX v1.0 (Unicode)** | **5** | **212** | **126** | **129** | **-88.6% (8.79× plus compact)** |
-| **MTRX v2.0 (Plancher ASCII)** | **5** | **211** | **111** | **110** | **-90.0% (9.98× plus compact)** |
+| React + TypeScript (TSX only) | 109 | 3,116 | 756 | 724 | — |
+| React + TypeScript + CSS (full) | 168 | 4,095 | **1,108** | **1,076** | Baseline (1.00×) |
+| **MTRX v1.0 (Unicode)** | **5** | **212** | **126** | **129** | **-88.6% (8.79× more compact)** |
+| **MTRX v2.0 (ASCII-floor)** | **5** | **211** | **111** | **110** | **-90.0% (9.98× more compact)** |
 
 ---
 
-## 2. Application Mobile PWA Complète : MTRX Flow (4 Vues SPA + Drawer + 3 Bottom Sheets + Modal + Budget + API Live + Toast)
+## 2. Full Mobile PWA App: MTRX Flow (4 SPA Views + Drawer + 3 Bottom Sheets + Modal + Budget + Live API + Toast)
 
-| Implémentation | Lignes | Caractères | Tokens (`o200k`) | Tokens (`cl100k`) | Gain vs React+TS+CSS |
+| Implementation | Lines | Characters | Tokens (`o200k`) | Tokens (`cl100k`) | Savings vs React+TS+CSS |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| React + TypeScript (TSX seul) | 602 | 23 169 | 5 853 | 5 718 | — |
-| React + TypeScript + CSS (complet) | 785 | 26 423 | **6 997** | **6 861** | Référence (1.00×) |
-| **MTRX v2.0 (commenté, lisible)** | **195** | **7 066** | **2 778** | **2 899** | **-60.3% (2.52× plus compact)** |
-| **MTRX v2.0 (IA-compact)** | **161** | **5 931** | **2 402** | **2 521** | **-65.7% (2.91× plus compact)** |
-| **MTRX v2.0 (Plancher ASCII)** | **161** | **5 931** | **2 334** | **2 422** | **-66.6% (3.00× plus compact)** |
+| React + TypeScript (TSX only) | 602 | 23,169 | 5,853 | 5,718 | — |
+| React + TypeScript + CSS (full) | 785 | 26,423 | **6,997** | **6,861** | Baseline (1.00×) |
+| **MTRX v2.0 (commented, readable)** | **195** | **7,066** | **2,778** | **2,899** | **-60.3% (2.52× more compact)** |
+| **MTRX v2.0 (AI-compact)** | **161** | **5,931** | **2,402** | **2,521** | **-65.7% (2.91× more compact)** |
+| **MTRX v2.0 (ASCII-floor)** | **161** | **5,931** | **2,334** | **2,422** | **-66.6% (3.00× more compact)** |
 
-> **Note méthodologique importante** : la référence React + TS + CSS ci-dessus est même **favorable à React**, car elle n'inclut pas le code de swipe-to-dismiss scroll-snap du Drawer, la gestion `pointercapture` de la poignée du Bottom Sheet, le polyfill `closedby`, le manifeste PWA ni le Service Worker — qui représenteraient environ +1 500 tokens supplémentaires en React+TS (portant le gain réel de bout en bout entre **-72% et -90%**).
+> **Important methodological note**: the React + TS + CSS baseline above is actually **favorable to React**, because it excludes the Drawer's scroll-snap swipe-to-dismiss code, Bottom Sheet `pointercapture` drag-handle logic, `closedby` polyfill, PWA manifest, and Service Worker — which would add ~1,500 extra tokens in React+TS (bringing the true end-to-end savings to **-72% to -90%**).
 
 ---
 
-## 3. Impact concret quand une IA code en MTRX
+## 3. Concrete Impact When an AI Codes in MTRX
 
-1. **Coût API & Budget de contexte divisés par 3× à 10×** : une application entière tient dans un seul prompt court sans jamais saturer la fenêtre de contexte.
-2. **Latence de génération drastiquement réduite** : à ~80 tokens/s en sortie LLM, générer `MobileApp` prend ~87 secondes en React+TS+CSS contre **~29 secondes en MTRX** (~1.4 s pour `pulse.mtrx` contre ~14 s en React+TS+CSS).
-3. **Moins d'erreurs d'attention** : suppression des balises fermantes déséquilibrées, des tableaux de dépendances `useEffect` oubliés, des fuites d'`AbortController` et des failles `dangerouslySetInnerHTML`.
-4. **Vitesse de compilation mesurée (moyenne sur 100 itérations)** :
-   - `pulse.mtrx` : **0.055 ms** / compilation
-   - `examples/mobile-app/app.mtrx` : **2.877 ms** / compilation
-   - Vérification TypeScript stricte complète (chaude) : **22.29 ms**
+1. **API cost & context budget reduced by 3× to 10×**: an entire application fits in a single short prompt without saturating the context window.
+2. **Drastically lower generation latency**: at ~80 tokens/s LLM output, generating `MobileApp` takes ~87 seconds in React+TS+CSS vs **~29 seconds in MTRX** (~1.4 s for `pulse.mtrx` vs ~14 s in React+TS+CSS).
+3. **Fewer attention errors**: eliminates mismatched closing tags, forgotten `useEffect` dependency arrays, `AbortController` leaks, and `dangerouslySetInnerHTML` vulnerabilities.
+4. **Measured compilation speed (average over 100 iterations)**:
+   - `pulse.mtrx`: **0.055 ms** / compile
+   - `examples/mobile-app/app.mtrx`: **2.877 ms** / compile
+   - Full strict TypeScript check (warm): **22.29 ms**

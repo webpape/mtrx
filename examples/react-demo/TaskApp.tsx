@@ -15,7 +15,7 @@ export function TaskApp(): React.JSX.Element {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [isDark, setIsDark] = useState<boolean>(true);
   const [tasks, setTasks] = useState<Task[]>([
-    { id: 1, title: 'Créer le compilateur MTRX', done: true },
+    { id: 1, title: 'Build the MTRX compiler', done: true },
     { id: 2, title: 'Convertir React TSX en MTRX', done: false },
     { id: 3, title: 'Tester le build PWA', done: false },
   ]);
@@ -78,10 +78,10 @@ export function TaskApp(): React.JSX.Element {
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Nouvelle tâche..."
+            placeholder="New task..."
           />
           <button type="button" className="mtrx-btn primary" onClick={addTask}>
-            Ajouter
+            Add
           </button>
         </div>
 
@@ -120,7 +120,7 @@ export function TaskApp(): React.JSX.Element {
         </div>
 
         {visibleTasks.length === 0 && (
-          <p className="muted">Aucune tâche correspondante.</p>
+          <p className="muted">No matching tasks.</p>
         )}
 
         {visibleTasks.map((task) => (

@@ -135,7 +135,7 @@ css{
       { range: { start: { line: 0, character: 0 }, end: { line: 3, character: 0 } }, newText: '[M\n   "a"\n]\n' },
     ]);
     expect(ask('[M "a"]\n').result).toEqual([]);
-    expect(ask('[M').error?.message).toContain('refermé');
+    expect(ask('[M').error?.message).toContain('not closed');
   });
 
   it("démarre le serveur à travers le lien symbolique d'installation", async () => {

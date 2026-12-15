@@ -15,13 +15,13 @@ interface DevApiItem {
 }
 
 const DEMO_DISCOVER_ITEMS: DevApiItem[] = [
-  { id: 101, title: 'Café Artisanal & Torréfaction', cat: 'Courses', price: '4,80 $', desc: 'Cashback 3% • 120m de vous', badge: '🔥 Populaire' },
-  { id: 102, title: 'Pass Transport Mensuel', cat: 'Voyage', price: '97,00 $', desc: 'Renouvellement auto • Éligible éco-bonus', badge: '🚆 Mobilité' },
-  { id: 103, title: 'Cloud GPU & API IA', cat: 'Tech', price: '19,00 $', desc: 'Facturation au token • -82% avec MTRX', badge: '⚡ IA' },
-  { id: 104, title: 'Épicerie Bio Locale', cat: 'Courses', price: '64,50 $', desc: 'Panier de saison • Livraison 30 min', badge: '🌿 Bio' },
-  { id: 105, title: 'Fibre Optique 1 Gbps', cat: 'Maison', price: '55,00 $', desc: 'Débit symétrique • Latence 2 ms', badge: '🏠 Maison' },
-  { id: 106, title: 'Vol Montréal → Tokyo', cat: 'Voyage', price: '890,00 $', desc: 'Alerte prix actif • Meilleur tarif du mois', badge: '✈ Promo' },
-  { id: 107, title: 'Casque Audio ANC Pro', cat: 'Tech', price: '249,00 $', desc: 'Autonomie 40h • Garantie 2 ans', badge: '🎧 Tech' },
+  { id: 101, title: 'Artisan Coffee & Roastery', cat: 'Groceries', price: '$4.80', desc: '3% cashback • 120m away', badge: '🔥 Popular' },
+  { id: 102, title: 'Monthly Transit Pass', cat: 'Travel', price: '$97.00', desc: 'Auto-renew • Eco-bonus eligible', badge: '🚆 Mobility' },
+  { id: 103, title: 'Cloud GPU & AI API', cat: 'Tech', price: '$19.00', desc: 'Pay-per-token • -82% with MTRX', badge: '⚡ AI' },
+  { id: 104, title: 'Local Organic Grocery', cat: 'Groceries', price: '$64.50', desc: 'Seasonal basket • 30 min delivery', badge: '🌿 Organic' },
+  { id: 105, title: '1 Gbps Fiber Internet', cat: 'Home', price: '$55.00', desc: 'Symmetric speed • 2 ms latency', badge: '🏠 Home' },
+  { id: 106, title: 'Flight Montreal → Tokyo', cat: 'Travel', price: '$890.00', desc: 'Price alert active • Best rate this month', badge: '✈ Deal' },
+  { id: 107, title: 'ANC Pro Headphones', cat: 'Tech', price: '$249.00', desc: '40h battery • 2-year warranty', badge: '🎧 Tech' },
 ];
 
 /**

@@ -1,57 +1,57 @@
 ---
 name: mtrx-app-builder
 description: >-
-  Runbook complet pour configurer, lancer en hot-reload ultra-rapide (yarn dev), compiler en SPA ou PWA (yarn build), vérifier le typage TypeScript et mesurer le gain de tokens BPE d'une application MTRX.
-  À activer dès que l'utilisateur veut démarrer le serveur de dev MTRX, passer une application de SPA à PWA via mtrx.config.json, intégrer vite-plugin-mtrx ou lancer les benchmarks de tokens.
+  Complete runbook for configuring, launching with ultra-fast hot-reload (yarn dev), building as SPA or PWA (yarn build), running TypeScript checks, and measuring BPE token savings for an MTRX application.
+  Activate whenever the user wants to start the MTRX dev server, switch an app between SPA and PWA via mtrx.config.json, integrate vite-plugin-mtrx, or run token benchmarks.
 ---
 
 # MTRX App Builder — Dev HMR, SPA/PWA Build & Benchmarks
 
-Procédure standardisée pour configurer, exécuter et livrer une application MTRX.
+Standardized workflow to configure, run, and ship an MTRX application.
 
 ---
 
-## 1. Configurer le mode SPA ou PWA (`mtrx.config.json`)
+## 1. Configure SPA or PWA Mode (`mtrx.config.json`)
 
-1. Créer ou éditer `mtrx.config.json` à la racine du projet (modèle disponible dans [mtrx.config.template.json](resources/mtrx.config.template.json)).
-2. Choisir `"mode": "spa"` pour une Single-Page App légère ou `"mode": "pwa"` pour générer automatiquement `manifest.webmanifest`, `sw.js` (Service Worker hors-ligne) et les icônes SVG.
-3. Consulter [spa-pwa-config.md](references/spa-pwa-config.md) pour les options avancées (`cacheStrategy`, `inline`, `display`, `themeColor`).
+1. Create or edit `mtrx.config.json` at the project root (template available in [mtrx.config.template.json](resources/mtrx.config.template.json)).
+2. Choose `"mode": "spa"` for a lightweight Single-Page App or `"mode": "pwa"` to automatically generate `manifest.webmanifest`, `sw.js` (offline Service Worker), and SVG icons.
+3. See [spa-pwa-config.md](references/spa-pwa-config.md) for advanced options (`cacheStrategy`, `inline`, `display`, `themeColor`).
 
 ---
 
-## 2. Démarrer le serveur de développement HMR ultra-rapide
+## 2. Start the Ultra-Fast HMR Dev Server
 
-Exécuter :
+Run:
 
 ```bash
 yarn dev
 ```
 
-Ou sur une entrée spécifique :
+Or with a specific entry file:
 
 ```bash
 yarn dev --entry examples/pulse.mtrx --port 4173
 ```
 
-Fonctionnement du HMR MTRX :
-- Compilation en mémoire en **< 3 ms** (0 pre-bundling, 0 graphe Rollup).
-- Préservation automatique de l'état de tous les signaux (`window.__MTRX_STATE__`) lors du rechargement à chaud.
-- Vérification TypeScript stricte exécutée en arrière-plan sans bloquer le patch visuel.
+How MTRX HMR works:
+- In-memory compilation in **< 3 ms** (0 pre-bundling, 0 Rollup graph).
+- Automatic state preservation for all signals (`window.__MTRX_STATE__`) during hot reload.
+- Strict TypeScript checking runs in the background without blocking the visual patch.
 
 ---
 
-## 3. Construire pour la production (SPA ou PWA)
+## 3. Build for Production (SPA or PWA)
 
 ```bash
-# Utilise le mode défini dans mtrx.config.json
+# Uses the mode defined in mtrx.config.json
 yarn build
 
-# Forcer un build SPA ou PWA en ligne de commande
+# Force an SPA or PWA build from the command line
 yarn build:spa
 yarn build:pwa
 ```
 
-Pour un bundle autonome en un seul fichier HTML (`dist/index.html`) :
+For a standalone single-file HTML bundle (`dist/index.html`):
 
 ```bash
 yarn build --inline
@@ -59,28 +59,28 @@ yarn build --inline
 
 ---
 
-## 4. Vérifier la qualité et l'économie de tokens IA
+## 4. Verify Quality and AI Token Savings
 
 ```bash
-# Vérification statique TypeScript + références endpoints/templates
+# Static TypeScript check + endpoint/template reference validation
 yarn mtrx:check
 
-# Suite de tests unitaires & intégration DOM
+# Unit & DOM integration test suite
 yarn test
 
-# Mesure réelle BPE (o200k_base & cl100k_base) vs React + TypeScript + CSS
+# Real BPE measurement (o200k_base & cl100k_base) vs React + TypeScript + CSS
 yarn bench
 
-# Convertir un composant Vue 3 (.vue) ou React (.tsx) vers MTRX + build optionnel
+# Convert a Vue 3 (.vue) or React (.tsx) component to MTRX + optional build
 yarn convert:vue <App.vue> [--out out.mtrx] [--build] [--mode spa|pwa]
 yarn convert:react <App.tsx> [--out out.mtrx] [--build] [--mode spa|pwa]
 ```
 
 ---
 
-## 5. Checklist de validation avant livraison
+## 5. Pre-Release Validation Checklist
 
-- [ ] `yarn mtrx:check` retourne 0 erreur.
-- [ ] `yarn test` passe à 100%.
-- [ ] En mode `pwa`, vérifier la présence de `dist/manifest.webmanifest`, `dist/sw.js` et `dist/icon-192.svg`.
-- [ ] En mode `spa`, vérifier la présence de `dist/index.html` et `dist/404.html`.
+- [ ] `yarn mtrx:check` returns 0 errors.
+- [ ] `yarn test` passes 100%.
+- [ ] In `pwa` mode, verify `dist/manifest.webmanifest`, `dist/sw.js`, and `dist/icon-192.svg` are present.
+- [ ] In `spa` mode, verify `dist/index.html` and `dist/404.html` are present.

@@ -191,7 +191,7 @@ async function main() {
           console.log(`${flags.check ? '\x1b[33m•' : '\x1b[32m✓'} ${rel}\x1b[0m`);
         }
       }
-      console.log(`${files.length} fichier(s), ${changed} ${flags.check ? 'à formater' : 'formaté(s)'}${failed ? `, ${failed} en erreur` : ''}`);
+      console.log(`${files.length} file(s), ${changed} ${flags.check ? 'to format' : 'formatted'}${failed ? `, ${failed} failed` : ''}`);
       if (failed || (flags.check && changed)) process.exit(1);
       break;
     }

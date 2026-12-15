@@ -16,23 +16,23 @@ css{
    .api-line b{padding:3px 10px;border-radius:8px;background:$md-primary;color:$md-on-primary;font-size:.8rem}
 }
 
-// Persistance réactive en 1 opérateur (@local, @url, @idb) + Validation de schéma intégrée
+// 1-operator reactive persistence (@local, @url, @idb) + built-in schema validation
 ~1@local("v3-dark")=1
 $0@url("q")=""
 $1: str[req,min=3,max=60] = ""
 $2: str[req,email] = ""
-$3="Produit"
+$3="Product"
 $4@local("v3-notes"): Note[] = [
-   { id: 1, title: "Lancer MTRX v3 Full-Stack", email: "team@mtrx.dev", tag: "Produit" },
-   { id: 2, title: "Tree-shaking M3 Expressive", email: "ui@mtrx.dev", tag: "Design" }
+   { id: 1, title: "Launch MTRX v3 Full-Stack", email: "team@mtrx.dev", tag: "Product" },
+   { id: 2, title: "M3 Expressive tree-shaking", email: "ui@mtrx.dev", tag: "Design" }
 ]
 $5@idb("v3-draft")=""
 
-// Routes Backend co-localisées (servies en HMR dev ET en production SSR/Edge, jamais exposées dans app.js)
+// Co-located backend routes (served in dev HMR AND SSR/Edge production, never exposed in app.js)
 ts{
    const SERVER_NOTES: Note[] = [
       { id: 101, title: "API Note #1 (SSR + Edge)", email: "api@mtrx.dev", tag: "Backend" },
-      { id: 102, title: "Zéro désynchronisation client/serveur", email: "dev@mtrx.dev", tag: "Produit" }
+      { id: 102, title: "Zero client/server drift", email: "dev@mtrx.dev", tag: "Product" }
    ];
 }
 api GET /api/notes<Note[]> => {
@@ -42,50 +42,50 @@ api GET /api/notes<Note[]> => {
 api POST /api/notes<Note> => {
    const created: Note = {
       id: Date.now(),
-      title: String(req.body?.title || "Sans titre"),
+      title: String(req.body?.title || "Untitled"),
       email: String(req.body?.email || "user@mtrx.dev"),
-      tag: String(req.body?.tag || "Produit")
+      tag: String(req.body?.tag || "Product")
    };
    SERVER_NOTES.unshift(created);
    return created;
 }
 
-// Logique client typée avec validation `validAll()` + appel API co-localisé
+// Typed client logic with `validAll()` validation + co-located API call
 afn saveNote() {
-   if (!validAll()) return toast("Corrigez les champs invalides");
+   if (!validAll()) return toast("Fix invalid fields");
    const item: Note = { id: Date.now(), title: $1.trim(), email: $2.trim(), tag: $3 };
    $4 = [item, ...$4];
    try {
       await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(item) });
    } catch {}
-   $1 = ""; $2 = ""; ~2 = 0; toast("Note enregistrée & synchronisée");
+   $1 = ""; $2 = ""; ~2 = 0; toast("Note saved & synced");
 }
 
 [H L"MTRX v3 Full-Stack" !.primary.pill~2(1)"ic:plus Note" !~1->:root"◑"]
 
 [V/home
-   <SectionHeader("Architecture MTRX v3.0", "Vos notes restent sur cet appareil et se synchronisent avec l'API.")>
+   <SectionHeader("MTRX v3.0 Architecture", "Your notes stay on this device and sync with the API.")>
    [.grid2
-      <KpiCard("Notes locales", String($4.length))>
-      <KpiCard("Auteurs", String(new Set($4.map(n => n.email)).size))>
+      <KpiCard("Local notes", String($4.length))>
+      <KpiCard("Authors", String(new Set($4.map(n => n.email)).size))>
    ]
-   I$0#search:"Rechercher une note"
-   [.tiles $4|f(has(it.title,$0))|*{article.note>span.tag[it.tag]:.tag+h3:.title+(.note-foot>.av[hue(it.email)]:.(ini(it.email))+small:.email+button.mtrx-btn.icon.note-del@($4=rm($4,it.id);toast("Note supprimée")):"ic:trash Supprimer la note")}:"Aucune note ne correspond. Ajoutez-en une avec le bouton Note."]
+   I$0#search:"Search notes"
+   [.tiles $4|f(has(it.title,$0))|*{article.note>span.tag[it.tag]:.tag+h3:.title+(.note-foot>.av[hue(it.email)]:.(ini(it.email))+small:.email+button.mtrx-btn.icon.note-del@($4=rm($4,it.id);toast("Note deleted")):"ic:trash Delete note")}:"No matching notes. Add one with the Note button."]
 ]
 
 [V/api
-   <SectionHeader("Notes du serveur", "Servies par une route définie dans ce même fichier .mtrx.")>
+   <SectionHeader("Server notes", "Served by a route defined in this same .mtrx file.")>
    html{<div class="api-line"><b>GET</b><span>/api/notes?q={$0}</span></div>}
    [.tiles $0|^2>>0|?L2E*#2]
 ]
 
-[N >/home"ic:note Notes" >/api"ic:server API Live"]
+[N >/home"ic:note Notes" >/api"ic:server Live API"]
 
-[B~2"Nouvelle note"
-   I$1:"Titre (min 3 car.)"
-   I$2#email:"Email auteur"
+[B~2"New note"
+   I$1:"Title (min 3 chars)"
+   I$2#email:"Author email"
    C$3[Tag]
-   M3.btn.filled(saveNote())"Enregistrer"
+   M3.btn.filled(saveNote())"Save"
 ]
 
 [K$9]

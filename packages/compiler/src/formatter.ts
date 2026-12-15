@@ -36,7 +36,7 @@ export function formatMtrx(source: string, options: FormatOptions = {}): FormatR
   const input = source.replace(/\r\n/g, '\n');
   try {
     const code = new Formatter(input, options.indent ?? DEFAULT_INDENT).run();
-    if (squash(code) !== squash(input)) return { code: source, error: 'Le formatage aurait modifié le code : fichier laissé intact.' };
+    if (squash(code) !== squash(input)) return { code: source, error: 'Formatting would have altered the code: file left untouched.' };
     return { code: code.replace(/\n/g, eol), error: null };
   } catch (err) {
     return { code: source, error: err instanceof Error ? err.message : String(err) };
@@ -64,7 +64,7 @@ class Formatter {
     this.startLine('mtrx');
     this.scan('mtrx', 0);
     if (this.stack.length) {
-      throw new Error(`« ${this.stack[this.stack.length - 1].ch} » n'est pas refermé.`);
+      throw new Error(`"${this.stack[this.stack.length - 1].ch}" is not closed.`);
     }
     this.endLine(false);
 
@@ -166,7 +166,7 @@ class Formatter {
 
   private close(ch: string): void {
     const top = this.stack[this.stack.length - 1];
-    if (top?.ch !== CLOSE_TO_OPEN[ch]) throw new Error(`Ligne ${this.line} : « ${ch} » ne ferme rien.`);
+    if (top?.ch !== CLOSE_TO_OPEN[ch]) throw new Error(`Line ${this.line}: "${ch}" does not close anything.`);
     this.stack.pop();
   }
 
@@ -255,7 +255,7 @@ class Formatter {
     const block = paren
       ? MtrxLexer.extractBalanced(this.src, brace, '(', ')')
       : MtrxLexer.extractBalanced(this.src, brace, '{', '}');
-    if (!block.closed) throw new Error(`Ligne ${this.line} : « ${this.src[brace]} » n'est pas refermé.`);
+    if (!block.closed) throw new Error(`Line ${this.line}: "${this.src[brace]}" is not closed.`);
     // Header (`fn name(params): type`) may itself span several lines.
     const header = this.stack.length;
     while (this.pos < brace) {
@@ -268,7 +268,7 @@ class Formatter {
         this.copy(this.pos + 1);
       }
     }
-    if (this.stack.length !== header) throw new Error(`Ligne ${this.line} : en-tête de fonction mal refermé.`);
+    if (this.stack.length !== header) throw new Error(`Line ${this.line}: unclosed function header.`);
 
     const formatted = block.content.includes('\n') ? formatScript(block.content, this.indent, paren) : null;
     if (!formatted) {
@@ -345,7 +345,7 @@ function stringEnd(src: string, start: number): number {
     if (src[i] === '\\') i++;
     else if (src[i] === src[start]) return i + 1;
   }
-  throw new Error(`Ligne ${src.slice(0, start).split('\n').length} : chaîne ${src[start]} non terminée.`);
+  throw new Error(`Line ${src.slice(0, start).split('\n').length}: unterminated ${src[start]} string.`);
 }
 
 /**

@@ -1,18 +1,18 @@
-# MTRX — Spécification Technique Complète (v1.0 + v2.0)
+# MTRX — Complete Technical Specification (v1.0 + v2.0)
 
-## 1. Philosophie
+## 1. Philosophy
 
-Les langages web classiques consacrent 60 à 85% de leurs jetons BPE à la syntaxe cérémonielle (imports, balises fermantes, hooks verbeux, wrappers CSS, gestion manuelle de `AbortController`, états de chargement, accessibilité des modales).
-**MTRX** compresse chaque intention d'interface en un flux déclaratif univoque qui compile en **4 passes déterministes** :
+Conventional web languages spend 60% to 85% of their BPE tokens on ceremonial syntax (imports, closing tags, verbose hooks, CSS wrappers, manual `AbortController` management, loading states, modal accessibility).
+**MTRX** compresses every UI intent into an unambiguous declarative stream that compiles in **4 deterministic passes**:
 
-1. **Analyse lexicale (`lexer.ts`)** : gère les glyphes Unicode multi-octets (avec sélecteurs de variation `U+FE0F`) et leurs alias ASCII à 1 token, avec suivi précis ligne/colonne.
-2. **Analyse syntaxique (`parser.ts`)** : descente récursive validant la grammaire EBNF et vérifiant l'existence de tous les endpoints et templates référencés.
-3. **Résolution & Typage TypeScript (`typechecker.ts`)** : déduplication des signaux (`$n`, `~n`), inférence des dépendances et vérification statique TypeScript stricte.
-4. **Génération de code (`codegen.ts`)** : émission HTML/CSS/JS autonome sans Virtual DOM, appuyée sur un micro-noyau réactif (`sig`/`eff`, ~350 octets) et une protection XSS native (`createElement` + `textContent`).
+1. **Lexical analysis (`lexer.ts`)**: handles multi-byte Unicode glyphs (including `U+FE0F` variation selectors) and their 1-token ASCII aliases, with exact line/column tracking.
+2. **Syntactic analysis (`parser.ts`)**: recursive descent validating the EBNF grammar and verifying that all referenced endpoints and templates exist.
+3. **TypeScript resolution & type-checking (`typechecker.ts`)**: signal deduplication (`$n`, `~n`), dependency inference, and strict static TypeScript checking.
+4. **Code generation (`codegen.ts`)**: standalone Virtual DOM-free HTML/CSS/JS output backed by a reactive micro-kernel (`sig`/`eff`, ~350 bytes) and native XSS protection (`createElement` + `textContent`).
 
 ---
 
-## 2. Grammaire Formelle Étendue (EBNF v2.0)
+## 2. Extended Formal Grammar (EBNF v2.0)
 
 ```ebnf
 Program       = { ThemeDecl | CssBlock | ResponsiveCss | TypeDecl
@@ -35,7 +35,7 @@ ZoneHeader    = ( "H" | "M" | "A" | "F" | "N" | "G" ) [ ClassList ]
               | "V" "/" RouteName [ ClassList ]
               | ( "D" | "B" | "O" ) SignalRef [ StringLit ] [ ClassList ]
               | "K" SignalRef
-              | ( ClassList | /* rien : le groupe commence par "[" ou par un texte .cls"…" */ ) [ "@(" Action ")" ] ;
+              | ( ClassList | /* empty: group starts with "[" or text .cls"…" */ ) [ "@(" Action ")" ] ;
 
 NodeExpr      = LayoutZone | LogoNode | TextNode | ReactiveText
               | InputNode | ToggleTheme | ActionBtn | NavLink
@@ -52,7 +52,7 @@ NavLink       = ">" "/" RouteName StringLit ;
 SwitchNode    = ( "⏻" | "S" ) BoolSig StringLit ;
 ChipsNode     = ( "◫" | "C" ) ValSig "[" OptionList "]" ;
 OptionList    = Option { "," Option } ;
-Option        = StringLit [ ":" StringLit ] | TypeName ;   (* "valeur":"Libellé" *)
+Option        = StringLit [ ":" StringLit ] | TypeName ;   (* "value":"Label" *)
 SliderNode    = ( "↔" | "R" ) ValSig "(" Number ".." Number [ "," Number ] ")" StringLit ;
 ProgressNode  = ( "▬" | "P" ) "(" Expr "," Expr ")" StringLit ;
 Conditional   = "?" "(" Expr ")" "{" { NodeExpr } "}" [ ":" ( Conditional | "{" { NodeExpr } "}" ) ] ;
@@ -61,34 +61,34 @@ Pipeline      = ( SignalRef | "(" Expr ")" ) "|" { PipeOp [ "|" ] } RenderBranch
 PipeOp        = ( "⏱" | "^" ) Digit+
               | ( "⇢" | ">>" ) Digit+
               | ( "ƒ" | "f" ) "(" Expr ")"
-              | "s" "(" Expr [ "," Desc ] ")"          (* tri *)
+              | "s" "(" Expr [ "," Desc ] ")"          (* sort *)
               | "p" "(" Expr ")" ;                     (* pagination *)
 RenderBranch  = "?" LoadingPart ErrorPart SuccessPart
-              | "*" ( TemplateRef | "{" EmmetTree "}" | Table ) [ ":" StringLit ] ;   (* StringLit = état vide *)
+              | "*" ( TemplateRef | "{" EmmetTree "}" | Table ) [ ":" StringLit ] ;   (* StringLit = empty state *)
 Table         = "T" [ "[" Expr "]" ] [ "@(" Action ")" ] "{" Column { "," Column } "}" ;
-Column        = StringLit EmmetTree ;                  (* le titre, puis la cellule <td> en Emmet *)
-StringLit     = '"' { Char | "{" Expr "}" } '"' ;      (* interpolation réactive dans tout texte affiché *)
+Column        = StringLit EmmetTree ;                  (* header title, then <td> cell in Emmet *)
+StringLit     = '"' { Char | "{" Expr "}" } '"' ;      (* reactive interpolation in any displayed text *)
 
 ResourceDecl  = EndpointDecl | TemplateDecl ;
 EndpointDecl  = Digit+ [ "<" TypeExpr ">" ] ":" StringLit ;
 TemplateDecl  = ( "§" | "#" ) [ Digit+ ] ":" "{" EmmetTree "}" ;
 ```
 
-### Précisions
+### Details
 
-- `;` est accepté entre deux déclarations. `$acc` dans `css{}` vaut `var(--acc)` ; `$gap:4px` déclare `--gap`.
-- Une accolade vide ou non fermée dans un texte reste du texte. Dans `{…}`, employer des guillemets simples.
-- Tableau : le tri porte sur la valeur brute du premier `it.champ` de la colonne. Les nombres commencent par le plus grand. Sous 640 px, chaque ligne devient une carte.
-- Pagination : retour à la première page quand le contenu affiché en tête change.
-- Emmet : `.x` = `div.x`, `^` remonte d'un niveau, `[src=it.url]` pose un attribut. Les attributs `on*` et `srcdoc` sont refusés, les URL `javascript:` ignorées.
-- Les classes et fonctions fournies (`pill`, `av`, `kv`, `up`, `tog`, `csv`…) ne sont émises que si elles servent ; une définition du même nom dans le fichier a priorité.
-- Les paramètres d'un composant `C` sont réactifs : `<Kpi("Total",m$($bal))>` se met à jour avec `$bal`.
+- `;` is accepted between two declarations. `$acc` in `css{}` resolves to `var(--acc)`; `$gap:4px` declares `--gap`.
+- An empty or unclosed brace in text remains plain text. Inside `{…}`, use single quotes.
+- Table: sorting operates on the raw value of the first `it.field` in the column. Numbers sort descending first. Below 640px, each row becomes a card.
+- Pagination: resets to the first page when the leading displayed content changes.
+- Emmet: `.x` = `div.x`, `^` steps up one level, `[src=it.url]` sets an attribute. `on*` and `srcdoc` attributes are rejected, `javascript:` URLs are ignored.
+- Built-in classes and functions (`pill`, `av`, `kv`, `up`, `tog`, `csv`…) are only emitted if used; a definition with the same name in the file takes precedence.
+- Parameters of a `C` component are reactive: `<Kpi("Total",m$($bal))>` updates whenever `$bal` changes.
 
 ---
 
-## 3. Garanties Runtime & Sécurité
+## 3. Runtime & Security Guarantees
 
-- **Déduplication automatique des signaux** : chaque `$n` / `~n` génère une seule instance `sig()` dans le module compilé.
-- **Isolation asynchrone** : chaque opérateur `⇢<id>` / `>><id>` possède son propre `AbortController` annulant les requêtes obsolètes ainsi qu'une machine à 3 états (`loading`, `error`, `success`) reliée au bouton `↻`.
-- **Encodage d'URL automatique** : toute variable `$n` dans une URL d'endpoint est encodée via `encodeURIComponent(...)`.
-- **Zéro `innerHTML`** : tous les textes et micro-templates sont construits impérativement via `document.createElement` et `node.textContent`, rendant les injections XSS impossibles par construction.
+- **Automatic signal deduplication**: each `$n` / `~n` generates a single `sig()` instance in the compiled module.
+- **Asynchronous isolation**: each `⇢<id>` / `>><id>` operator has its own `AbortController` canceling stale requests, plus a 3-state machine (`loading`, `error`, `success`) wired to the `↻` retry button.
+- **Automatic URL encoding**: every `$n` variable in an endpoint URL is encoded via `encodeURIComponent(...)`.
+- **Zero `innerHTML`**: all text and micro-templates are built imperatively via `document.createElement` and `node.textContent`, making XSS injection impossible by construction.

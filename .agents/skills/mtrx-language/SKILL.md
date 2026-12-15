@@ -1,16 +1,16 @@
 ---
 name: mtrx-language
 description: >-
-  Écrire, typer, alléger et déboguer du MTRX (.mtrx), langage UI ultra-dense compilé en JS sans Virtual DOM.
-  À activer pour créer ou modifier un fichier .mtrx : signaux ($x, ~x), listes et tableaux (|*, |*T), templates Emmet,
-  zones mobiles ([V] [N] [D] [B] [O] [K]), composants M3 Expressive, API co-localisée.
+  Write, type, slim down, and debug MTRX (.mtrx), an ultra-dense UI language compiled to JS without a Virtual DOM.
+  Activate when creating or editing a .mtrx file: signals ($x, ~x), lists and tables (|*, |*T), Emmet templates,
+  mobile zones ([V] [N] [D] [B] [O] [K]), M3 Expressive components, and co-located APIs.
 ---
 
-# MTRX : aide-mémoire
+# MTRX: Quick Reference
 
-Règle d'or : **ne rien écrire que le langage fournit déjà** (tri, pagination, état vide, avatars, pastilles, CSV, tiroir). Le coût vient des répétitions, pas des symboles.
+Golden rule: **never write what the language already provides** (sorting, pagination, empty states, avatars, pills, CSV, drawer). Cost comes from repetition, not symbols.
 
-## Tout en un exemple
+## All in One Example
 
 ```mtrx
 @1{bg:#0c1210,fg:#eef4f0,c:#141d19,acc:#c8f169}
@@ -18,75 +18,75 @@ Règle d'or : **ne rien écrire que le langage fournit déjà** (tri, pagination
 css{.hero{$gap:8px;padding:$gap;color:$acc}}
 @w>=768{.hero{padding:24px}}
 
-T Status="Payée"|"En attente"
+T Status="Paid"|"Pending"
 T Order{id:num,client:str,amt:num,status:Status}
 
-~dark@local("dark")=1; $q@url("q")=""; $st="Tous"; $msg="";
+~dark@local("dark")=1; $q@url("q")=""; $st="All"; $msg="";
 $name:str[req,min=2]=""; $amt=10;
-$orders@local("orders"):Order[]=Order[[1,"Ana Roy",120,"Payée"],[2,"Léo Cyr",80,"En attente"]]
-=$list:Order[]=($orders.filter(o=>($st==="Tous"||o.status===$st)&&has(o.client,$q)))
+$orders@local("orders"):Order[]=Order[[1,"Ana Roy",120,"Paid"],[2,"Leo Cyr",80,"Pending"]]
+=$list:Order[]=($orders.filter(o=>($st==="All"||o.status===$st)&&has(o.client,$q)))
 
-fn add(){if(!valid("$name"))return toast("Nom requis");$orders=[{id:Date.now(),client:$name,amt:+$amt,status:"En attente"},...$orders];$name="";~new=0}
+fn add(){if(!valid("$name"))return toast("Name required");$orders=[{id:Date.now(),client:$name,amt:+$amt,status:"Pending"},...$orders];$name="";~new=0}
 C Kpi(label:str,val:str){[.kpi .muted"{label}" .kpi-val"{val}"]}
 
-[H L"Ventes" !.icon.primary~new(1)"ic:plus Ajouter" !~dark->:root"◑"]
+[H L"Sales" !.icon.primary~new(1)"ic:plus Add" !~dark->:root"◑"]
 [V/home
-   [.grid2 <Kpi("Total",m$(sum($orders,o=>o.amt)))> <Kpi("Commandes",String($orders.length))>]
-   [.row I$q#search:"Rechercher" !(csv("ventes.csv",$list))"ic:download CSV"]
-   C$st["Tous",Status]
+   [.grid2 <Kpi("Total",m$(sum($orders,o=>o.amt)))> <Kpi("Orders",String($orders.length))>]
+   [.row I$q#search:"Search" !(csv("sales.csv",$list))"ic:download CSV"]
+   C$st["All",Status]
    $list|p(10)|*T{
       "Client">.nowrap>.av[hue(it.client)]:.(ini(it.client))+b:.client,
-      "Montant".num:.(m$(it.amt)),
-      "Statut">.pill[it.status==="Payée"?"ok":"warn"]:.status,
-      "">button.mtrx-btn.icon.ghost@($orders=rm($orders,it.id)):"ic:trash Supprimer"
-   }:"Aucune commande pour « {$q} »."
+      "Amount".num:.(m$(it.amt)),
+      "Status">.pill[it.status==="Paid"?"ok":"warn"]:.status,
+      "">button.mtrx-btn.icon.ghost@($orders=rm($orders,it.id)):"ic:trash Delete"
+   }:"No orders for \"{$q}\"."
 ]
-[V/cards [.tiles $orders|s(it.amt,1)|*{article.card>h3:.client+p:"{m$(it.amt)} • {.status}"}:"Rien ici."]]
-[N >/home"ic:home Accueil" >/cards"ic:layers Cartes"]
-[B~new"Nouvelle commande" I$name:"Client" .mtrx-field-err"{err('$name')}" I$amt#num:"Montant" !.primary.block(add())"Enregistrer"]
+[V/cards [.tiles $orders|s(it.amt,1)|*{article.card>h3:.client+p:"{m$(it.amt)} • {.status}"}:"Nothing here."]]
+[N >/home"ic:home Home" >/cards"ic:layers Cards"]
+[B~new"New order" I$name:"Client" .mtrx-field-err"{err('$name')}" I$amt#num:"Amount" !.primary.block(add())"Save"]
 [K$msg]
 ```
 
-## Symboles
+## Symbols
 
-| Écriture | Sens |
+| Syntax | Meaning |
 |---|---|
-| `$x` `~x` `=$x=(…)` | signal, booléen, calculé. Déclarer seulement si ≠ `""`/`0`. `@local` `@idb` `@url` pour conserver |
+| `$x` `~x` `=$x=(…)` | signal, boolean, computed. Declare only if ≠ `""`/`0`. `@local` `@idb` `@url` to persist |
 | `str[req,email,min=3]` | validation → `valid("$x")` `err("$x")` `validAll()` |
-| `.cls"texte {$x}"` | bloc de texte ; `{expr}` dans **tout** texte ou libellé, guillemets simples à l'intérieur |
-| `[.cls …]` `[.cls@(act) …]` `[[…] …]` | groupe, groupe cliquable, groupe sans classe |
-| `!.primary(act)"ic:nom Libellé"` `!~x(1)"…"` | bouton, bouton qui règle un booléen |
-| `I$x#search:"…"@(action sur Entrée)` `C$x["Tous",Type]` `C$x["valeur":"Libellé",…]` `S~x"…"` `R$x(0..9)"…"` `P(v,max)"…"` | champ, puces (depuis une union, ou valeur et libellé), interrupteur, curseur, progression |
-| `?(a){…}:?(b){…}:{…}` | si / sinon si / sinon ; contenu calculé seulement si affiché, types affinés : `?($user){"{$user.name}"}` |
-| `<Comp(a,b)>` | composant `C`, réactif à ses arguments |
-| `[H] [M] [A] [F]` · `[V/route] [N] [D~x"T"] [B~x"T"] [O~x"T"] [K$x]` | en-tête, contenu, côté, pied · vue, navigation, tiroir, feuille, dialogue, toast. `*N` réutilise la navigation |
-| `html{…}` `css{…}` `fn` `afn` `ts{…}` `use "./x.mtrx"` | secours HTML réactif, style (`$acc` = `var(--acc)`), logique, modules |
+| `.cls"text {$x}"` | text block; `{expr}` in **any** text or label, single quotes inside |
+| `[.cls …]` `[.cls@(act) …]` `[[…] …]` | group, clickable group, classless group |
+| `!.primary(act)"ic:name Label"` `!~x(1)"…"` | button, button that sets a boolean |
+| `I$x#search:"…"@(action on Enter)` `C$x["All",Type]` `C$x["value":"Label",…]` `S~x"…"` `R$x(0..9)"…"` `P(v,max)"…"` | input, chips (from a union, or value and label), switch, slider, progress |
+| `?(a){…}:?(b){…}:{…}` | if / else if / else; content evaluated only when shown, narrowed types: `?($user){"{$user.name}"}` |
+| `<Comp(a,b)>` | `C` component, reactive to its arguments |
+| `[H] [M] [A] [F]` · `[V/route] [N] [D~x"T"] [B~x"T"] [O~x"T"] [K$x]` | header, main, aside, footer · view, navigation, drawer, sheet, dialog, toast. `*N` reuses navigation |
+| `html{…}` `css{…}` `fn` `afn` `ts{…}` `use "./x.mtrx"` | reactive HTML fallback, styles (`$acc` = `var(--acc)`), logic, modules |
 
-## Listes : `source|étapes|*rendu:"état vide"`
+## Lists: `source|steps|*render:"empty state"`
 
-- Source : `$x`, `$x>>0` ou `(expression)`, parenthèses obligatoires : `(["a","b"])|*{b:.(it)}`.
-- Étapes : `|f(cond)` filtre, `|s(clé,1)` tri (1 = décroissant), `|p(10)` pages.
-- Rendu : `*{emmet}`, `*#1` (template réutilisé, `#1:{…}`), `*T[classe]@(clic){"Titre".cls>enfants:.champ,…}` tableau triable, en cartes sur mobile.
-- API : `$q|^3>>0|?L3E*#1` avec `0<Item[]>:"/api/x?q=$q"` (délai, annulation, squelettes, erreur, reprise).
+- Source: `$x`, `$x>>0` or `(expression)`, parentheses required: `(["a","b"])|*{b:.(it)}`.
+- Steps: `|f(cond)` filter, `|s(key,1)` sort (1 = descending), `|p(10)` pages.
+- Render: `*{emmet}`, `*#1` (reused template, `#1:{…}`), `*T[class]@(click){"Title".cls>children:.field,…}` sortable table, cards on mobile.
+- API: `$q|^3>>0|?L3E*#1` with `0<Item[]>:"/api/x?q=$q"` (debounce, abort, skeletons, error, retry).
 
 ## Emmet
 
-`article.card[classe dynamique]@(action)>(.a>b:.nom)+span:.(expr)` ; `^` remonte ; `.x` = `div.x`.
-Contenu : `:.champ`, `:.(expr)`, `:"texte {.champ}"`. Attribut : `[src=it.url]`. Style : `["--h:"+it.n+"%"]` ou `["width:"+it.n+"%"]`, sans espace dans la valeur.
-**Parenthéser les blocs voisins** : `(.a>b)+.c`, sinon `.c` entre dans `.a`.
+`article.card[dynamic class]@(action)>(.a>b:.name)+span:.(expr)`; `^` steps up; `.x` = `div.x`.
+Content: `:.field`, `:.(expr)`, `:"text {.field}"`. Attribute: `[src=it.url]`. Style: `["--h:"+it.n+"%"]` or `["width:"+it.n+"%"]`, no spaces in the value.
+**Parenthesize sibling blocks**: `(.a>b)+.c`, otherwise `.c` goes inside `.a`.
 
-## Fourni d'office (émis seulement si utilisé)
+## Built-in Helpers (emitted only if used)
 
-- Fonctions : `sum cnt grp pct clamp has f$ m$ toast nav batch` · `rm(l,id|ids)` `up(l,id|ids,{…})` `tog(l,x)` `ini(nom)` `hue(texte)` `csv(fichier,lignes)` `wait(ms)`.
-- Classes : `card row between grid2 tiles split inset kpi kpi-val hero title section-title muted badge` · `nowrap grow push two kv num av pill(.ok .warn .err .acc)`.
-- Signaux : `$vw` `$vh` `$bp`. Icônes : `ic:home menu plus search trash check edit sync download settings user users bell wallet chart…`
-- M3 : `use m3e{seed:#6750a4}` puis `M3.btn.filled(act)"…"`, `M3.tf.outlined$x"…"`, `[M3.card.elevated …]`, `M3.shape.cookie`. Voir le skill `mtrx-m3-expressive`.
+- Functions: `sum cnt grp pct clamp has f$ m$ toast nav batch` · `rm(l,id|ids)` `up(l,id|ids,{…})` `tog(l,x)` `ini(name)` `hue(text)` `csv(file,rows)` `wait(ms)`.
+- Classes: `card row between grid2 tiles split inset kpi kpi-val hero title section-title muted badge` · `nowrap grow push two kv num av pill(.ok .warn .err .acc)`.
+- Signals: `$vw` `$vh` `$bp`. Icons: `ic:home menu plus search trash check edit sync download settings user users bell wallet chart…`
+- M3: `use m3e{seed:#6750a4}` then `M3.btn.filled(act)"…"`, `M3.tf.outlined$x"…"`, `[M3.card.elevated …]`, `M3.shape.cookie`. See the `mtrx-m3-expressive` skill.
 
-## Vérifier
+## Verify
 
 ```bash
-yarn fmt fichier.mtrx
-yarn mtrx:check --entry fichier.mtrx
+yarn fmt file.mtrx
+yarn mtrx:check --entry file.mtrx
 ```
 
-Détails : [syntaxe](references/syntax-reference.md), [types](references/type-system.md), [mobile](references/mobile-primitives.md).
+Details: [syntax](references/syntax-reference.md), [types](references/type-system.md), [mobile](references/mobile-primitives.md).

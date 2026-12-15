@@ -1,5 +1,5 @@
-// Module réutilisable importé par `use "./ui-kit.mtrx"`
-T Tag="Produit"|"Design"|"Backend"
+// Reusable module imported via `use "./ui-kit.mtrx"`
+T Tag="Product"|"Design"|"Backend"
 T Note{id:num,title:str,email:str,tag:str}
 
 C KpiCard(label:str,val:str){[.kpi .muted"{label}" .kpi-val"{val}"]}

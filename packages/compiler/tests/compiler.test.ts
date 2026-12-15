@@ -323,7 +323,7 @@ $4: {id:num,title:str}[] = [{id:1,title:"Alpha"},{id:2,title:"Beta"}]
     app.signals['$na'].set(42);
     const addSheet = doc.querySelectorAll('dialog.mtrx-sheet')[0]!;
     const addBtn = Array.from(addSheet.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
-      (b) => b.textContent === 'Ajouter dépense'
+      (b) => b.textContent === 'Add expense'
     )!;
     addBtn.click();
 
@@ -339,7 +339,7 @@ $4: {id:num,title:str}[] = [{id:1,title:"Alpha"},{id:2,title:"Beta"}]
     expect(doc.querySelector('section[data-route="/budget"]')?.getAttribute('data-active')).toBe('true');
     expect(doc.querySelectorAll('.mtrx-progress')).toHaveLength(5);
     // Ring: one coloured arc per category, driven by a CSS variable
-    expect(doc.querySelector('.ring')?.getAttribute('style')).toMatch(/--g:\s*var\(--Courses\) 0% [\d.]+%,var\(--Voyage\)/);
+    expect(doc.querySelector('.ring')?.getAttribute('style')).toMatch(/--g:\s*var\(--Groceries\) 0% [\d.]+%,var\(--Travel\)/);
     expect(Number((doc.querySelector('.split-bar i') as HTMLElement).style.flexGrow)).toBeGreaterThan(0);
 
     app.unmount();

@@ -179,11 +179,11 @@ export class ViewEmitter {
   }
 
   private container(el: ElementView, kids: string[]): string {
-    if (el.classExpr) this.warn(`<${el.tag}> : la classe calculée ${el.classExpr} n'est pas reprise sur un groupe MTRX.`);
-    for (const a of el.attrs) if (!/^(id|role|type|key)$/.test(a.name)) this.warn(`<${el.tag}> : attribut « ${a.name} » non repris sur un groupe MTRX.`);
+    if (el.classExpr) this.warn(`<${el.tag}>: computed class ${el.classExpr} is not migrated on an MTRX group.`);
+    for (const a of el.attrs) if (!/^(id|role|type|key)$/.test(a.name)) this.warn(`<${el.tag}>: attribute "${a.name}" not migrated on an MTRX group.`);
     const cls = dots(el.classes, 'mtrx-g');
     const act = click(el);
-    for (const e of el.events) if (e.name !== 'click' && e.name !== 'submit') this.warn(`<${el.tag}> : évènement « ${e.name} » non repris.`);
+    for (const e of el.events) if (e.name !== 'click' && e.name !== 'submit') this.warn(`<${el.tag}>: event "${e.name}" not migrated.`);
     if (!cls && !act && kids.length === 1) return kids[0];
     const head = cls || (kids[0]?.startsWith('[') || act ? '' : 'G');
     return block(`${head || (act ? 'G' : '')}${act ? `@(${act})` : ''}`, kids);
@@ -238,9 +238,9 @@ export class ViewEmitter {
     if (table) return table;
 
     const sent = el.events.find((e) => e.name === 'submit')?.code.replace(/\$ev\.preventDefault\(\);?/g, '');
-    if (sent !== undefined && !el.children.some((c) => hasSubmitButton(c))) this.warn('Formulaire sans bouton : son envoi doit être déclenché à la main.');
+    if (sent !== undefined && !el.children.some((c) => hasSubmitButton(c))) this.warn('Form without submit button: submission must be triggered manually.');
     if (sent !== undefined || el.classes.includes('mtrx-g') || needsNative(el)) {
-      if (el.tag === 'select') this.warn('<select> avec des options calculées : utiliser C$x["a","b"] ou M3.sel.');
+      if (el.tag === 'select') this.warn('<select> with computed options: use C$x["a","b"] or M3.sel.');
       return this.container(el, this.nodes(el.children, sent ?? submit));
     }
     return `html{${this.html(el, submit)}}`;
@@ -304,7 +304,7 @@ export class ViewEmitter {
     for (const e of el.events) {
       if (e.name === 'click' || (box && e.name === 'change' && !e.code.includes('$ev'))) {
         out += `@(${e.code.replace(/\$ev\.stopPropagation\(\);?/g, '').replace(/\$ev\b/g, 'ev').trim()})`;
-      } else this.warn(`<${el.tag}> dans une liste : évènement « ${e.name} » non repris.`);
+      } else this.warn(`<${el.tag}> inside a list: event "${e.name}" not migrated.`);
     }
     if (el.model) this.warn(`<${el.tag}> dans une liste : liaison de ${el.model} non reprise.`);
 
@@ -338,7 +338,7 @@ export class ViewEmitter {
             walk(br.body, all.length === 1 ? all[0] : all.map((x) => (/^[\w.$!()]+$/.test(x) ? x : `(${x})`)).join('&&'));
             if (br.cond) before.push(br.cond);
           }
-        } else this.warn(`Liste imbriquée sur ${c.source} : à extraire, un template MTRX ne contient pas d'autre liste.`);
+        } else this.warn(`Nested list on ${c.source}: extract it, an MTRX template cannot contain another list.`);
       }
     };
     walk(el.children);
@@ -350,7 +350,7 @@ export class ViewEmitter {
     const attrs: string[] = [];
     const set = (name: string, code: string, open = '', close = '') => {
       const quoted = singleQuoted(code);
-      if (quoted.includes('"')) this.warn(`<${el.tag}> : guillemets à revoir dans ${name}.`);
+      if (quoted.includes('"')) this.warn(`<${el.tag}>: review quotes in ${name}.`);
       attrs.push(`${name}="${open}${quoted}${close}"`);
     };
     const classes = el.tag === 'input' && el.model && !el.classes.length && !/checkbox|radio|range/.test(attrOf(el, 'type')?.value ?? '') ? ['mtrx-input'] : el.classes;

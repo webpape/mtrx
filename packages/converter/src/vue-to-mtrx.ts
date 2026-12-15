@@ -61,10 +61,10 @@ export function convertVueToMtrx(source: string, options: VueConvertOptions = {}
         const kind = inferKindFromTypeOrInit(tsType, text);
         signals.register({ name, kind, tsType, initializer: normalizeInitForKind(text, kind) });
       } else if (hook === 'computed') {
-        if (!ts.isArrowFunction(args[0]) && !ts.isFunctionExpression(args[0])) out.warn(`computed « ${name} » avec get/set : à reprendre à la main.`);
+        if (!ts.isArrowFunction(args[0]) && !ts.isFunctionExpression(args[0])) out.warn(`computed "${name}" with get/set: migrate manually.`);
         signals.register({ name, kind: 'val', isComputed: true, initializer: `(${args[0]?.getText(sf)})()` });
       } else if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) fns.push([name, init]);
-      else if (/^(defineProps|defineEmits|withDefaults|use[A-Z]\w*)$/.test(hook)) out.warn(`« ${hook} » sans équivalent direct : à reprendre à la main.`);
+      else if (/^(defineProps|defineEmits|withDefaults|use[A-Z]\w*)$/.test(hook)) out.warn(`"${hook}" has no direct equivalent: migrate manually.`);
       else constants.push(`${stmt.declarationList.flags & ts.NodeFlags.Const ? 'const' : 'let'} ${d.getText(sf)}`);
     }
   }
@@ -93,7 +93,7 @@ export function convertVueToMtrx(source: string, options: VueConvertOptions = {}
         if (cb && cb.parameters.length > 1) out.warn('watch : l\'ancienne valeur n\'est pas transmise.');
         out.effect(`{const _v=${ts.isArrayLiteralExpression(src) ? read : `(${read})`};(${out.code(b.getText(sf))})(_v)}`);
       }
-    } else if (/^(onUnmounted|onBeforeUnmount|defineExpose|defineOptions|defineProps|defineEmits)$/.test(name)) out.warn(`« ${name} » non repris.`);
+    } else if (/^(onUnmounted|onBeforeUnmount|defineExpose|defineOptions|defineProps|defineEmits)$/.test(name)) out.warn(`"${name}" not migrated.`);
     else out.script(out.code(call.getText(sf)));
   }
   for (const s of others) out.script(out.code(s.getText(sf)));
@@ -122,7 +122,7 @@ export function convertVueToMtrx(source: string, options: VueConvertOptions = {}
   const element = (node: ElementNode, rename: Rename): ElementView => {
     const el: ElementView = { kind: 'el', tag: node.tag, classes: [], attrs: [], events: [], children: children(node.children, rename) };
     if (/^[A-Z]|-/.test(node.tag)) {
-      out.warn(`<${node.tag}> : composant à reprendre, seul son contenu est converti.`);
+      out.warn(`<${node.tag}>: component needs manual migration, only its children are converted.`);
       el.tag = 'div';
     }
     const exprs: string[] = [];
@@ -131,7 +131,7 @@ export function convertVueToMtrx(source: string, options: VueConvertOptions = {}
         const value = p.value && decodeEntities(p.value.content);
         if (p.name === 'class') el.classes.push(...(value ?? '').split(/\s+/).filter(Boolean));
         else if (p.name !== 'key' && p.name !== 'ref') el.attrs.push({ name: p.name, value });
-        else if (p.name === 'ref') out.warn(`<${node.tag}> : « ref » non repris.`);
+        else if (p.name === 'ref') out.warn(`<${node.tag}>: "ref" not migrated.`);
         continue;
       }
       const raw = exp(p);
@@ -147,7 +147,7 @@ export function convertVueToMtrx(source: string, options: VueConvertOptions = {}
       } else if (p.name === 'bind' && name && name !== 'key' && name !== 'ref') {
         el.attrs.push({ name, expr: name === 'style' ? code(styleExpr(raw), rename) : code(raw, rename) });
       } else if (p.name === 'text') el.children = [{ kind: 'expr', code: code(raw, rename) }];
-      else if (p.name === 'html' || (p.name === 'bind' && !name)) out.warn(`<${node.tag}> : « v-${p.name} » non repris.`);
+      else if (p.name === 'html' || (p.name === 'bind' && !name)) out.warn(`<${node.tag}>: "v-${p.name}" not migrated.`);
     }
     el.classExpr = exprs.length > 1 ? exprs.map((e) => `(${e.replace(/&&("[^"]*")$/, '?$1:""')})`).join('+" "+') : exprs[0];
     return el;

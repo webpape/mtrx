@@ -22,13 +22,13 @@ for (const c of candidates) {
     fs.rmSync(dest, { recursive: true, force: true });
   } catch {}
   fs.symlinkSync(extDir, dest, 'dir');
-  console.log(`✓ [${c.label}] Extension MTRX installée -> ${dest}`);
+  console.log(`✓ [${c.label}] MTRX extension installed -> ${dest}`);
   installed++;
 }
 
 if (installed === 0) {
-  console.log('Aucun dossier extensions (~/.vscode/extensions, ~/.cursor/extensions, ~/.antigravity/extensions) trouvé.');
-  console.log(`Vous pouvez créer le lien manuellement :\n  ln -s "${extDir}" ~/.vscode/extensions/${extName}`);
+  console.log('No extensions directory (~/.vscode/extensions, ~/.cursor/extensions, ~/.antigravity/extensions) found.');
+  console.log(`You can create the symlink manually:\n  ln -s "${extDir}" ~/.vscode/extensions/${extName}`);
 } else {
-  console.log('\nRedémarrez VS Code (ou Palette de commandes → "Developer: Reload Window") pour activer la coloration .mtrx, les snippets et le serveur LSP.');
+  console.log('\nRestart VS Code (or Command Palette → "Developer: Reload Window") to enable .mtrx syntax highlighting, snippets, and the LSP server.');
 }

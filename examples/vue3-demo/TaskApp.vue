@@ -12,7 +12,7 @@ const newTitle = ref<string>('');
 const filter = ref<'all' | 'active' | 'done'>('all');
 const isDark = ref<boolean>(true);
 const tasks = ref<Task[]>([
-  { id: 1, title: 'Créer le compilateur MTRX', done: true },
+  { id: 1, title: 'Build the MTRX compiler', done: true },
   { id: 2, title: 'Convertir Vue 3 en MTRX', done: false },
   { id: 3, title: 'Tester le build PWA', done: false },
 ]);
@@ -68,8 +68,8 @@ function toggleTheme(): void {
 
     <main>
       <div class="mtrx-g row">
-        <input v-model="newTitle" type="text" placeholder="Nouvelle tâche..." />
-        <button type="button" class="mtrx-btn primary" @click="addTask">Ajouter</button>
+        <input v-model="newTitle" type="text" placeholder="New task..." />
+        <button type="button" class="mtrx-btn primary" @click="addTask">Add</button>
       </div>
 
       <input v-model="query" type="search" placeholder="Filtrer..." />
@@ -80,7 +80,7 @@ function toggleTheme(): void {
         <button type="button" class="mtrx-chip" :aria-pressed="filter === 'done'" @click="filter = 'done'">Faites</button>
       </div>
 
-      <p v-if="visibleTasks.length === 0" class="muted">Aucune tâche correspondante.</p>
+      <p v-if="visibleTasks.length === 0" class="muted">No matching tasks.</p>
 
       <article
         v-for="task in visibleTasks"

@@ -1,21 +1,21 @@
-# Guide de Configuration SPA & PWA (`mtrx.config.json`)
+# SPA & PWA Configuration Guide (`mtrx.config.json`)
 
-| Clé | Type | Défaut | Description |
+| Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `entry` | `string` | `"examples/mobile-app/app.mtrx"` | Fichier source `.mtrx` principal |
-| `outDir` | `string` | `"dist"` | Dossier de sortie du build |
-| `mode` | `"spa" \| "pwa"` | `"pwa"` | Génère une SPA simple ou une PWA complète installable |
-| `title` | `string` | `"MTRX App"` | Titre HTML et nom de l'application PWA |
-| `port` | `number` | `4173` | Port du serveur `yarn dev` |
-| `inline` | `boolean` | `false` | Empaquette HTML+CSS+JS dans un seul fichier `index.html` |
-| `strictTypeCheck` | `boolean` | `true` | Active la vérification TypeScript complète |
-| `pwa.shortName` | `string` | `"MTRX"` | Nom court affiché sous l'icône mobile |
-| `pwa.themeColor` | `string` | `"#6366f1"` | Couleur de la barre d'état mobile |
-| `pwa.backgroundColor` | `string` | `"#090d16"` | Couleur de l'écran de démarrage (splash screen) |
-| `pwa.display` | `string` | `"standalone"` | `"standalone"`, `"minimal-ui"`, `"fullscreen"` ou `"browser"` |
-| `pwa.cacheStrategy` | `string` | `"stale-while-revalidate"` | Stratégie du Service Worker généré (`sw.js`) |
+| `entry` | `string` | `"examples/mobile-app/app.mtrx"` | Main `.mtrx` source file |
+| `outDir` | `string` | `"dist"` | Build output directory |
+| `mode` | `"spa" \| "pwa"` | `"pwa"` | Generates a simple SPA or a full installable PWA |
+| `title` | `string` | `"MTRX App"` | HTML title and PWA application name |
+| `port` | `number` | `4173` | `yarn dev` server port |
+| `inline` | `boolean` | `false` | Bundles HTML+CSS+JS into a single `index.html` file |
+| `strictTypeCheck` | `boolean` | `true` | Enables full TypeScript checking |
+| `pwa.shortName` | `string` | `"MTRX"` | Short name shown under the mobile home screen icon |
+| `pwa.themeColor` | `string` | `"#6366f1"` | Mobile status bar color |
+| `pwa.backgroundColor` | `string` | `"#090d16"` | Splash screen background color |
+| `pwa.display` | `string` | `"standalone"` | `"standalone"`, `"minimal-ui"`, `"fullscreen"`, or `"browser"` |
+| `pwa.cacheStrategy` | `string` | `"stale-while-revalidate"` | Strategy for the generated Service Worker (`sw.js`) |
 
-## Basculer de SPA à PWA en 1 ligne
+## Switch from SPA to PWA in 1 Line
 
 ```json
 {
@@ -24,4 +24,4 @@
 }
 ```
 
-Passer `"mode"` à `"spa"` supprime la génération du Service Worker et du manifeste tout en conservant le routeur SPA et `404.html`.
+Setting `"mode"` to `"spa"` skips Service Worker and manifest generation while keeping the SPA router and `404.html`.

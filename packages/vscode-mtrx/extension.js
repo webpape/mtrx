@@ -58,7 +58,7 @@ function startLsp(extensionPath, diagCollection) {
     lspProc = null;
     for (const cb of pending.values()) cb(null);
     pending.clear();
-    vscode.window.showWarningMessage(`MTRX : le serveur de langage est arrêté (${reason}). Diagnostics et formatage sont indisponibles.`);
+    vscode.window.showWarningMessage(`MTRX: language server stopped (${reason}). Diagnostics and formatting are unavailable.`);
   };
   let stopped = false;
   const onStop = (reason) => {

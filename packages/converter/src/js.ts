@@ -107,7 +107,7 @@ function standsAlone(node: ts.Node, root: boolean): boolean {
 export function rewriteExpr(code: string, scope: RewriteScope): string {
   const parsed = parse(code);
   if (!parsed) {
-    scope.warn?.(`Expression non analysée, laissée telle quelle : ${code.slice(0, 60)}`);
+    scope.warn?.(`Unparsed expression, left as-is: ${code.slice(0, 60)}`);
     return code;
   }
   const { file, offset, nodes } = parsed;
@@ -186,7 +186,7 @@ export function rewriteExpr(code: string, scope: RewriteScope): string {
           const key = n.left.name.text;
           if (owner) return set(owner, `{...${owner},${key}:${COMPOUND[op] ? `${owner}.${key}${COMPOUND[op]}` : ''}${sub(n.right)}}`);
           if (ts.isIdentifier(n.left.expression) && n.left.expression.text !== 'document') {
-            scope.warn?.(`« ${n.getText(file)} » modifie un objet sur place : MTRX ne le voit pas. Utiliser up(liste,id,{…}).`);
+            scope.warn?.(`"${n.getText(file)}" mutates an object in place: MTRX cannot track it. Use up(list,id,{…}).`);
           }
         }
       }

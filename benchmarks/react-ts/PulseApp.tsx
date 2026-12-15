@@ -64,7 +64,7 @@ export function PulseApp(): React.JSX.Element {
         <button
           type="button"
           onClick={() => setIsDark((prev) => !prev)}
-          aria-label="Basculer le thème"
+          aria-label="Toggle theme"
         >
           ◑
         </button>
@@ -81,9 +81,9 @@ export function PulseApp(): React.JSX.Element {
 
         {status === 'error' && (
           <div className="pulse-error">
-            <span>Erreur de chargement réseau</span>
+            <span>Network loading error</span>
             <button type="button" onClick={() => void fetchItems(query)}>
-              ↻ Réessayer
+              ↻ Retry
             </button>
           </div>
         )}

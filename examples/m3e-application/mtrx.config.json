@@ -2,7 +2,7 @@
   "entry": "examples/m3e-application/app.mtrx",
   "mode": "pwa",
   "outDir": "dist-m3e-app",
-  "title": "M3E Application — Boilerplate MTRX + Material 3 Expressive",
+  "title": "M3E Application — MTRX + Material 3 Expressive Boilerplate",
   "port": 4173,
   "strictTypeCheck": true,
   "pwa": {
@@ -11,6 +11,6 @@
     "themeColor": "#6750a4",
     "backgroundColor": "#111015",
     "display": "standalone",
-    "description": "Application SaaS/CRM complète en MTRX + Google Material 3 Expressive (Mobile, Tablette & Desktop)."
+    "description": "Complete SaaS/CRM application in MTRX + Google Material 3 Expressive (Mobile, Tablet & Desktop)."
   }
 }

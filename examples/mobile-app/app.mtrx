@@ -1,4 +1,4 @@
-// MTRX Flow : finances personnelles. Encre de pin + citron vert en sombre, papier + vert forêt en clair.
+// MTRX Flow: personal finance. Pine ink + lime in dark mode, paper + forest green in light mode.
 @1{bg:#0c1210,fg:#eef4f0,c:#141d19,acc:#c8f169,acc-fg:#16210a,muted:#98a89f,border:rgba(205,235,218,0.11),hero:#c8f169,hero-fg:#16210a,ok:#8fe0a5,err:#ff8d7e}
 @0{bg:#f3f5ef,fg:#14201a,c:#ffffff,acc:#1f6b45,acc-fg:#ffffff,muted:#5b6b62,border:rgba(20,50,35,0.13),hero:#123d2a,hero-fg:#eafbd9,ok:#1b7a45,err:#b93a2b}
 
@@ -26,61 +26,61 @@ css{
 }
 @h<580{.ring{width:88px;height:88px;font-size:1.2rem}.ring-card{padding:12px 16px}}
 
-T Exp="Courses"|"Voyage"|"Maison"|"Tech"
-T Cat=Exp|"Revenu"
+T Exp="Groceries"|"Travel"|"Home"|"Tech"
+T Cat=Exp|"Income"
 T Tx{id:num,title:str,cat:Cat,amt:num,date:str}
 T Offer{id:num,title:str,cat:str,price:str,desc:str,badge:str}
 
-~dark=1; ~notif=1; ~off=1; $cat="Tous"; $ncat="Courses"; $lim=1200; $kind="Tous"; $q=""; $eq=""; $nt=""; $na=0; $msg="";
-$sel:Tx={id:0,title:"",cat:"Courses",amt:0,date:""}
+~dark=1; ~notif=1; ~off=1; $cat="All"; $ncat="Groceries"; $lim=1200; $kind="All"; $q=""; $eq=""; $nt=""; $na=0; $msg="";
+$sel:Tx={id:0,title:"",cat:"Groceries",amt:0,date:""}
 $tx:Tx[]=Tx[
-   [1,"Salaire mensuel","Revenu",3850,"Aujourd'hui"],
-   [2,"Café torréfié","Courses",-6.5,"Aujourd'hui"],
-   [3,"Cloud API IA","Tech",-24,"Hier"],
-   [4,"Billet de train","Voyage",-68,"12 déc."],
-   [5,"Épicerie bio","Courses",-94.2,"11 déc."],
-   [6,"Fibre optique","Maison",-55,"10 déc."]
+   [1,"Monthly salary","Income",3850,"Today"],
+   [2,"Roasted coffee","Groceries",-6.5,"Today"],
+   [3,"AI Cloud API","Tech",-24,"Yesterday"],
+   [4,"Train ticket","Travel",-68,"Dec 12"],
+   [5,"Organic grocery","Groceries",-94.2,"Dec 11"],
+   [6,"Fiber internet","Home",-55,"Dec 10"]
 ]
 
 =$bal=(sum($tx,t=>t.amt))
 =$spent=(sum($tx,t=>t.amt<0?-t.amt:0))
 =$inc=(sum($tx,t=>t.amt>0?t.amt:0))
-=$list:Tx[]=($tx.filter(t=>($cat==="Tous"||t.cat===$cat)&&($kind==="Tous"||t.amt<0===($kind==="Dépenses"))&&has(t.title,$q)))
-js{const CAP={Courses:400,Voyage:500,Maison:400,Tech:300},EXP=Object.keys(CAP)}
-js{const IC={Courses:"ic:cart",Tech:"ic:cpu",Voyage:"ic:plane",Maison:"ic:home",Revenu:"ic:briefcase"}}
+=$list:Tx[]=($tx.filter(t=>($cat==="All"||t.cat===$cat)&&($kind==="All"||t.amt<0===($kind==="Expenses"))&&has(t.title,$q)))
+js{const CAP={Groceries:400,Travel:500,Home:400,Tech:300},EXP=Object.keys(CAP)}
+js{const IC={Groceries:"ic:cart",Tech:"ic:cpu",Travel:"ic:plane",Home:"ic:home",Income:"ic:briefcase"}}
 fn catSum(c:str)=>sum($tx,t=>t.cat===c&&t.amt<0?-t.amt:0)
 fn ring(){let a=0;return "--g:"+EXP.map(c=>"var(--"+c+") "+a+"% "+(a+=catSum(c)/Math.max($lim,$spent,1)*100)+"%").join()}
 fn openTx(it:Tx)=>($sel=it,~det=1)
-fn delTx()=>($tx=rm($tx,$sel.id),~det=0,toast("Opération supprimée"))
-fn resetDemo()=>($tx=Tx[[1,"Salaire mensuel","Revenu",3850,"Aujourd'hui"]],~rst=0,toast("Données réinitialisées"))
-fn addTx(s:num){const v=Math.abs(+$na||0),t=$nt.trim()||"Opération",c:Cat=s>0?"Revenu":($ncat as Cat);if(!v)return toast("Indiquez un montant supérieur à 0");$tx=[{id:Date.now(),title:t,cat:c,amt:s*v,date:"À l'instant"},...$tx];$nt="";$na=0;~add=0;toast(f$(s*v)+" • "+t)}
-fn addOffer(o:Offer){const c:Cat=(IC[o.cat]?o.cat:"Tech") as Cat;$tx=[{id:Date.now(),title:o.title,cat:c,amt:-(parseFloat(o.price.replace(",","."))||15),date:"À l'instant"},...$tx];toast("Ajouté : "+o.title)}
-afn syncBudget(){toast("Synchronisation...");await wait(600);toast($tx.length+" opérations synchronisées")}
+fn delTx()=>($tx=rm($tx,$sel.id),~det=0,toast("Transaction deleted"))
+fn resetDemo()=>($tx=Tx[[1,"Monthly salary","Income",3850,"Today"]],~rst=0,toast("Data reset"))
+fn addTx(s:num){const v=Math.abs(+$na||0),t=$nt.trim()||"Transaction",c:Cat=s>0?"Income":($ncat as Cat);if(!v)return toast("Enter an amount greater than 0");$tx=[{id:Date.now(),title:t,cat:c,amt:s*v,date:"Just now"},...$tx];$nt="";$na=0;~add=0;toast(f$(s*v)+" • "+t)}
+fn addOffer(o:Offer){const c:Cat=(IC[o.cat]?o.cat:"Tech") as Cat;$tx=[{id:Date.now(),title:o.title,cat:c,amt:-(parseFloat(o.price.replace(",","."))||15),date:"Just now"},...$tx];toast("Added: "+o.title)}
+afn syncBudget(){toast("Syncing...");await wait(600);toast($tx.length+" transactions synced")}
 
-[H !.icon.ghost~drw(1)"ic:menu Ouvrir le menu" L"MTRX Flow" !~dark->:root"◑" !.icon.primary~add(1)"ic:plus Nouvelle opération"]
+[H !.icon.ghost~drw(1)"ic:menu Open menu" L"MTRX Flow" !~dark->:root"◑" !.icon.primary~add(1)"ic:plus New transaction"]
 
 [V/home
    [.split
       [G
-         [.hero .muted"Solde disponible" .hero-val"{m$($bal)}"
+         [.hero .muted"Available balance" .hero-val"{m$($bal)}"
             [.split-bar (EXP)|*{i["flex-grow:"+catSum(it)]}]
             [.split-key (EXP)|*{span:.(it)+b:.(Math.round(catSum(it))+" $")}]
          ]
-         [.grid2 [.kpi .muted"Revenus" .kpi-val.pos"{f$($inc)}"] [.kpi .muted"Dépenses" .kpi-val"{f$(-$spent)}"]]
-         [.grid2 !.primary~add(1)"ic:plus Opération" !(nav("/explore"))"ic:compass Explorer"]
+         [.grid2 [.kpi .muted"Income" .kpi-val.pos"{f$($inc)}"] [.kpi .muted"Expenses" .kpi-val"{f$(-$spent)}"]]
+         [.grid2 !.primary~add(1)"ic:plus Transaction" !(nav("/explore"))"ic:compass Explore"]
       ]
       [G
-         .section-title"Activité récente"
-         [.row I$q#search:"Rechercher une opération" !.icon~flt(1)"ic:sliders Filtrer les opérations"]
+         .section-title"Recent activity"
+         [.row I$q#search:"Search transactions" !.icon~flt(1)"ic:sliders Filter transactions"]
          C$cat["Tous",Exp,"Revenu"]
-         [.inset $list|*#1:"Aucune opération ne correspond à ces filtres."]
+         [.inset $list|*#1:"No transactions match these filters."]
       ]
    ]
 ]
 
 [V/explore
    .title"Explorer les offres"
-   I$eq#search:"Café, IA, vol, error..."
+   I$eq#search:"Coffee, AI, flight, error..."
    [.tiles $eq|^3>>0|?L3E*#2]
 ]
 
@@ -90,46 +90,46 @@ afn syncBudget(){toast("Synchronisation...");await wait(600);toast($tx.length+" 
       [G
          [.ring-card
             html{<div class="ring" style="{ring()}">{pct($spent,$lim)}%</div>}
-            html{<div><strong>{$spent>$lim?"Plafond dépassé":m$($lim-$spent)+" restants"}</strong><div class="muted">{m$($spent)} dépensés sur {m$($lim)}</div></div>}
+            html{<div><strong>{$spent>$lim?"Limit exceeded":m$($lim-$spent)+" remaining"}</strong><div class="muted">{m$($spent)} spent of {m$($lim)}</div></div>}
          ]
          [.inset
-            R$lim(300..3000,50)"Plafond mensuel ($)"
-            P($spent,$lim)"Budget global utilisé"
+            R$lim(300..3000,50)"Monthly limit ($)"
+            P($spent,$lim)"Overall budget used"
          ]
-         [.grid2 !.primary(syncBudget())"ic:sync Synchroniser" !.danger~rst(1)"ic:reset Réinitialiser"]
+         [.grid2 !.primary(syncBudget())"ic:sync Sync" !.danger~rst(1)"ic:reset Reset"]
       ]
       [G
-         .section-title"Par catégorie"
-         [.catbar.Courses <Bar("Courses")>] [.catbar.Tech <Bar("Tech")>] [.catbar.Voyage <Bar("Voyage")>] [.catbar.Maison <Bar("Maison")>]
+         .section-title"By category"
+         [.catbar.Groceries <Bar("Groceries")>] [.catbar.Tech <Bar("Tech")>] [.catbar.Travel <Bar("Travel")>] [.catbar.Home <Bar("Home")>]
       ]
    ]
 ]
-C Bar(c:str){P(catSum(c),CAP[c])"{c}, plafond {CAP[c]} $"}
+C Bar(c:str){P(catSum(c),CAP[c])"{c}, limit {CAP[c]} $"}
 
 [V/settings
-   .title"Réglages"
+   .title"Settings"
    [.split
       [G
-         .section-title"Préférences"
-         [.inset S~notif"Notifications instantanées" S~off"Accès hors ligne" S~bio"Protection biométrique" S~dark"Thème sombre"]
+         .section-title"Preferences"
+         [.inset S~notif"Instant notifications" S~off"Offline access" S~bio"Biometric protection" S~dark"Dark theme"]
       ]
       [G
-         .section-title"Affichage"
+         .section-title"Display"
          [.card
-            [.between L"{$vw>$vh?'Paysage':'Portrait'}" .badge"{$vw} × {$vh}"]
-            .muted"{$vh<580?'Hauteur compacte, interface resserrée':'Hauteur standard'}, palier {$bp.toUpperCase()}"
+            [.between L"{$vw>$vh?'Landscape':'Portrait'}" .badge"{$vw} × {$vh}"]
+            .muted"{$vh<580?'Compact height, tight layout':'Standard height'}, tier {$bp.toUpperCase()}"
          ]
-         !.block~drw(1)"ic:menu Ouvrir le menu latéral"
+         !.block~drw(1)"ic:menu Open side menu"
       ]
    ]
 ]
 
-[N >/home"ic:home Accueil" >/explore"ic:compass Explorer" >/budget"ic:wallet Budget" >/settings"ic:settings Réglages"]
-[D~drw"MTRX Flow" [.nowrap .av"PP" [.two html{<b>Patrick Perron</b><span>Plan Pro</span>}]] *N !.primary.block(~drw=0;~add=1)"ic:plus Nouvelle opération"]
-[B~add"Nouvelle opération" I$nt:"Description" I$na#num:"Montant ($)" .muted"Catégorie" C$ncat[Exp] [.grid2 !.primary(addTx(-1))"Ajouter dépense" !(addTx(1))"Ajouter revenu"]]
-[B~flt"Filtres" .muted"Type" C$kind["Tous","Dépenses","Revenus"] .muted"Catégorie" C$cat["Tous",Exp,"Revenu"] [.grid2 !($cat="Tous";$kind="Tous";$q="";~flt=0)"Réinitialiser" !.primary~flt(0)"Appliquer"]]
-[B~det"Détail de l'opération" [.det .section-title"{$sel.title}" .hero-val"{f$($sel.amt)}" .muted"{$sel.cat} • {$sel.date}"] !.danger.block(delTx())"ic:trash Supprimer l'opération"]
-[O~rst"Réinitialiser ?" .muted"Toutes les opérations ajoutées seront effacées." [.grid2 !~rst(0)"Annuler" !.danger(resetDemo())"Confirmer"]]
+[N >/home"ic:home Home" >/explore"ic:compass Explore" >/budget"ic:wallet Budget" >/settings"ic:settings Settings"]
+[D~drw"MTRX Flow" [.nowrap .av"PP" [.two html{<b>Patrick Perron</b><span>Pro Plan</span>}]] *N !.primary.block(~drw=0;~add=1)"ic:plus New transaction"]
+[B~add"New transaction" I$nt:"Description" I$na#num:"Amount ($)" .muted"Category" C$ncat[Exp] [.grid2 !.primary(addTx(-1))"Add expense" !(addTx(1))"Add income"]]
+[B~flt"Filters" .muted"Type" C$kind["All","Expenses","Income"] .muted"Category" C$cat["All",Exp,"Income"] [.grid2 !($cat="All";$kind="All";$q="";~flt=0)"Reset" !.primary~flt(0)"Apply"]]
+[B~det"Transaction details" [.det .section-title"{$sel.title}" .hero-val"{f$($sel.amt)}" .muted"{$sel.cat} • {$sel.date}"] !.danger.block(delTx())"ic:trash Delete transaction"]
+[O~rst"Reset?" .muted"All added transactions will be erased." [.grid2 !~rst(0)"Cancel" !.danger(resetDemo())"Confirm"]]
 [K$msg]
 
 0<Offer[]>:"/api/discover?q=$eq"

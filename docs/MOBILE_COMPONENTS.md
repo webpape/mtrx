@@ -1,117 +1,110 @@
-# Primitives Mobiles & SPA MTRX
+# Mobile & SPA Primitives in MTRX
 
-MTRX v2.0 embarque des primitives mobiles natives compilées vers les standards HTML/CSS les plus récents (`<dialog>`, Top Layer, CSS Scroll Snap, Scroll-Driven Animations, `IntersectionObserver`, `overscroll-behavior`, `env(safe-area-inset-*)`), sans aucune dépendance externe.
+MTRX v2.0 ships native mobile primitives compiled to the latest HTML/CSS standards (`<dialog>`, Top Layer, CSS Scroll Snap, Scroll-Driven Animations, `IntersectionObserver`, `overscroll-behavior`, `env(safe-area-inset-*)`), with zero external dependencies.
 
-## 1. Vues SPA (`[V/<route>]`) & Barre de navigation basse (`[N]`)
+## 1. SPA Views (`[V/<route>]`) & Bottom Navigation Bar (`[N]`)
 
 ```mtrx
-[V/home   .title"Accueil"  ...]
-[V/budget .title"Budget"   ...]
-[N >/home"⌂ Accueil" >/budget"◈ Budget"]
+[V/home   .title"Home"    ...]
+[V/budget .title"Budget"  ...]
+[N >/home"⌂ Home" >/budget"◈ Budget"]
 ```
 
-- Synchronisation bidirectionnelle avec `location.hash` (le bouton Retour natif mobile fonctionne automatiquement).
-- Gestion automatique de `aria-current="page"` et des zones sûres iOS/Android (`env(safe-area-inset-bottom)`).
+- Bidirectional sync with `location.hash` (the native mobile Back button works automatically).
+- Automatic `aria-current="page"` and iOS/Android safe areas (`env(safe-area-inset-bottom)`).
 
-## 2. Navigation Drawer glissable (`[D~<sig>"<Titre>" ...]`)
+## 2. Swipeable Navigation Drawer (`[D~<sig>"<Title>" ...]`)
 
 ```mtrx
 [H ⚡.icon.ghost~2(1)"☰" L"MTRX Flow"]
 [D~2"MTRX Flow"
-  >/home"⌂ Accueil"
-  >/settings"⚙ Paramètres"
+  >/home"⌂ Home"
+  >/settings"⚙ Settings"
 ]
 ```
 
-- Compilé en `<dialog class="mtrx-drawer">` avec conteneur horizontal `scroll-snap-type: x mandatory` pour une fermeture au doigt (swipe-to-dismiss) fluide avec inertie native.
-- Opacité du backdrop synchronisée au geste via `animation-timeline: scroll()` (+ fallback JS `scroll` automatique sur les navigateurs sans support).
-- Clic extérieur, touche `Esc` et clic sur un lien `>/route` ferment automatiquement le Drawer et synchronisent `~2 = false`.
+- Compiled to `<dialog class="mtrx-drawer">` with a horizontal `scroll-snap-type: x mandatory` container for smooth swipe-to-dismiss with native inertia.
+- Backdrop opacity synced to the gesture via `animation-timeline: scroll()` (+ automatic JS `scroll` fallback on browsers without support).
+- Outside click, `Esc` key, and clicking a `>/route` link automatically close the Drawer and sync `~2 = false`.
 
-## 3. Bottom Sheet tactile (`[B~<sig>"<Titre>" ...]`)
+## 3. Tactile Bottom Sheet (`[B~<sig>"<Title>" ...]`)
 
 ```mtrx
-[B~3"Nouvelle opération"
+[B~3"New transaction"
   ⌨$8:"Description"
-  ⌨$9#num:"Montant ($)"
-  ⚡.primary(addTx(-1))"Ajouter"
+  ⌨$9#num:"Amount ($)"
+  ⚡.primary(addTx(-1))"Add"
 ]
 ```
 
-- Compilé en `<dialog class="mtrx-sheet">` ancré en bas du viewport (`100dvh`).
-- Poignée `.mtrx-sheet-handle` interactive (glisser vers le bas > 80 px pour fermer), light-dismiss sur le backdrop, touche `Esc` et `overscroll-behavior: contain`.
+- Compiled to `<dialog class="mtrx-sheet">` anchored at the bottom of the viewport (`100dvh`).
+- Interactive `.mtrx-sheet-handle` drag handle (swipe down > 80px to dismiss), backdrop light-dismiss, `Esc` key, and `overscroll-behavior: contain`.
 
-## 4. Modal Dialog (`[O~<sig>"<Titre>" ...]`)
+## 4. Modal Dialog (`[O~<sig>"<Title>" ...]`)
 
 ```mtrx
-[O~6"Réinitialiser ?"
-  .muted"Action irréversible."
-  [G.grid2 ⚡~6(0)"Annuler" ⚡.danger(resetDemo())"Confirmer"]
+[O~6"Reset?"
+  .muted"This action cannot be undone."
+  [G.grid2 ⚡~6(0)"Cancel" ⚡.danger(resetDemo())"Confirm"]
 ]
 ```
 
-- Utilise `<dialog closedby="any">` avec fallback automatique de détection de clic extérieur (pointerdown + pointerup).
+- Uses `<dialog closedby="any">` with automatic outside-click detection fallback (pointerdown + pointerup).
 
-## 5. Contrôles mobiles intégrés
+## 5. Built-in Mobile Controls
 
-- **Floating Action Button (FAB)** : `[G ⚡.fab~3(1)"+"]`
-- **Interrupteur (Switch)** : `⏻~7"Notifications"` (ou `S~7"..."`)
-- **Puces de filtre (Chips)** : `◫$5["Tous","Food","Tech"]` (ou `C$5[...]`)
-- **Curseur (Slider)** : `↔$7(300..3000,50)"Plafond ($)"` (ou `R$7(...)`)
-- **Barre de progression** : `▬($11,$7)"Budget utilisé"` (ou `P(...)`)
-- **Toast / Snackbar** : `[K$14]` + appel `toast("Enregistré !")`
+- **Floating Action Button (FAB)**: `[G ⚡.fab~3(1)"+"]`
+- **Switch**: `⏻~7"Notifications"` (or `S~7"..."`)
+- **Filter Chips**: `◫$5["All","Food","Tech"]` (or `C$5[...]`)
+- **Slider**: `↔$7(300..3000,50)"Limit ($)"` (or `R$7(...)`)
+- **Progress Bar**: `▬($11,$7)"Budget used"` (or `P(...)`)
+- **Toast / Snackbar**: `[K$14]` + call `toast("Saved!")`
 
-## 6. Responsiveness Largeur (`@w`) & Hauteur (`@h`) + Viewport Réactif (`$vw`, `$vh`, `$bp`)
+## 6. Width (`@w`) & Height (`@h`) Responsiveness + Reactive Viewport (`$vw`, `$vh`, `$bp`)
 
-MTRX gère nativement les deux axes d'écran :
+MTRX natively handles both screen axes:
 
 ```mtrx
-// Media queries & Container queries ultra-denses (Largeur + Hauteur)
+// Ultra-dense Media queries & Container queries (Width + Height)
 @w>=768{ .mtrx-list { display: grid; grid-template-columns: 1fr 1fr; } }
 @h<580{ header.mtrx-h { padding: 6px 12px; } }
 @w>=768&h>=600{ .mtrx-app { max-width: 1080px; } }
 @c>=500{ .card { padding: 20px; } }
 
-// Adaptation logique temps réel sur resize / visualViewport
+// Real-time logic adaptation on resize / visualViewport
 [V/settings
   html{<span class="vp-pill">{$bp.toUpperCase()} • {$vw}×{$vh}px</span>}
-  ?($vh < 580){ .muted"Mode hauteur compacte (paysage / clavier mobile)" }
+  ?($vh < 580){ .muted"Compact height mode (landscape / mobile keyboard)" }
 ]
 ```
 
-## 7. HTML, CSS & JS Natifs + Fonctions Complexes sans Flafla
+## 7. Native HTML, CSS & JS + Boilerplate-Free Complex Functions
 
-- **`css{ ... }`** : CSS arbitraire compilé directement dans la feuille de style.
-- **`html{ ... }`** : HTML et SVG complets avec interpolations réactives `{expr}`, attributs réactifs (`stroke-dashoffset="{ringOff($11,$7)}"`) et événements (`@click="..."`), compilés en appels DOM impératifs sans `innerHTML`.
-- **`js{ ... }` & `ts{ ... }`** : JavaScript ou TypeScript complet avec accès direct aux signaux (`$n`, `~n`, `$vw`, `$vh`).
-- **`fn` & `afn`** : fonctions synchrones (auto-batchées par `batch()` dès 2 mutations de signaux) et asynchrones (`afn`), avec inférence de retour, génériques `<A>` et stdlib intégrée (`sum`, `cnt`, `grp`, `pct`, `rm`, `f$`, `has`, `clamp`).
+- **`css{ ... }`**: arbitrary CSS compiled directly into the stylesheet.
+- **`html{ ... }`**: full HTML and SVG with reactive interpolations `{expr}`, reactive attributes (`stroke-dashoffset="{ringOff($11,$7)}"`), and events (`@click="..."`), compiled to imperative DOM calls without `innerHTML`.
+- **`js{ ... }` & `ts{ ... }`**: full JavaScript or TypeScript with direct access to signals (`$n`, `~n`, `$vw`, `$vh`).
+- **`fn` & `afn`**: synchronous functions (auto-batched with `batch()` when mutating 2+ signals) and asynchronous functions (`afn`), with return type inference, `<A>` generics, and built-in stdlib (`sum`, `cnt`, `grp`, `pct`, `rm`, `f$`, `has`, `clamp`).
 
-- **Floating Action Button (FAB)** : `[G ⚡.fab~3(1)"+"]`
-- **Interrupteur (Switch)** : `⏻~7"Notifications"` (ou `S~7"..."`)
-- **Puces de filtre (Chips)** : `◫$5["Tous","Food","Tech"]` (ou `C$5[...]`)
-- **Curseur (Slider)** : `↔$7(300..3000,50)"Plafond ($)"` (ou `R$7(...)`)
-- **Barre de progression** : `▬($11,$7)"Budget utilisé"` (ou `P(...)`)
-- **Toast / Snackbar** : `[K$14]` + appel `toast("Enregistré !")`
+## Built-in Icons (`ic:<name>`)
 
-## Icônes intégrées (`ic:<nom>`)
-
-Préfixer un libellé par `ic:<nom>` affiche l'icône correspondante. Cela marche dans les boutons, le logo, les textes, la navigation et les micro-templates :
+Prefixing a label with `ic:<name>` renders the corresponding icon. This works in buttons, logos, text nodes, navigation, and micro-templates:
 
 ```mtrx
-[H L"ic:wallet MTRX Flow" !.primary~3(1)"ic:plus Ajouter"]
-[N >/home"ic:home Accueil" >/stats"ic:chart Budget"]
+[H L"ic:wallet MTRX Flow" !.primary~3(1)"ic:plus Add"]
+[N >/home"ic:home Home" >/stats"ic:chart Budget"]
 ```
 
-- Le texte qui suit l'icône reste le nom accessible. Pour un bouton sans texte visible, utiliser la classe `.icon` : `!.icon(del())"ic:trash Supprimer"`.
-- Seules les icônes écrites en toutes lettres dans la source sont livrées. Un nom assemblé à l'exécution (`"ic:" + x`) ne sera donc pas trouvé.
+- The text following the icon remains the accessible name. For an icon-only button, use the `.icon` class: `!.icon(del())"ic:trash Delete"`.
+- Only icon names written literally in source are bundled. A runtime-assembled name (`"ic:" + x`) will not be found.
 
-Noms disponibles : `home`, `dashboard`, `menu`, `compass`, `layers`, `sidebar`, `search`, `sliders`, `settings`, `plus`, `minus`, `close`, `check`, `arrow`, `up`, `down`, `chevron`, `sync`, `reset`, `download`, `edit`, `copy`, `share`, `send`, `trash`, `chart`, `trend`, `wallet`, `orders`, `briefcase`, `users`, `user`, `userplus`, `note`, `tag`, `mail`, `server`, `bell`, `bolt`, `sparkles`, `heart`, `info`, `lock`, `shield`, `toggle`, `coffee`, `cart`, `cpu`, `plane`.
+Available names: `home`, `dashboard`, `menu`, `compass`, `layers`, `sidebar`, `search`, `sliders`, `settings`, `plus`, `minus`, `close`, `check`, `arrow`, `up`, `down`, `chevron`, `sync`, `reset`, `download`, `edit`, `copy`, `share`, `send`, `trash`, `chart`, `trend`, `wallet`, `orders`, `briefcase`, `users`, `user`, `userplus`, `note`, `tag`, `mail`, `server`, `bell`, `bolt`, `sparkles`, `heart`, `info`, `lock`, `shield`, `toggle`, `coffee`, `cart`, `cpu`, `plane`.
 
-## Mise en page
+## Layout Helpers
 
-| Helper | Effet |
+| Helper | Effect |
 | :--- | :--- |
-| `[G.split ...]` | Deux colonnes sur grand écran, une seule sur mobile |
-| `[G.tiles $items\|*§1]` | Liste affichée en grille de cartes qui s'adapte à la largeur |
-| `[G.inset ...]` | Une seule carte, avec des lignes séparées par un filet |
+| `[G.split ...]` | Two columns on wide screens, single column on mobile |
+| `[G.tiles $items\|*§1]` | List rendered as a responsive card grid |
+| `[G.inset ...]` | Single card with hairline-separated rows |
 
-À partir de 768 px, les Bottom Sheets s'ouvrent au centre. À partir de 1024 px, une app avec des vues `[V]`, une navigation `[N]` et sans zone `[A]` affiche sa navigation dans un rail latéral.
+From 768px up, Bottom Sheets open centered. From 1024px up, an app with `[V]` views, `[N]` navigation, and no `[A]` zone renders its navigation in a side rail.

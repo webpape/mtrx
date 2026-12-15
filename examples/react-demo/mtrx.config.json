@@ -1,7 +1,7 @@
 {
-  "title": "React → MTRX, tâches",
+  "title": "React → MTRX, tasks",
   "pwa": {
-    "shortName": "Tâches",
-    "description": "Application de tâches convertie automatiquement en MTRX."
+    "shortName": "Tasks",
+    "description": "Task app automatically converted to MTRX."
   }
 }

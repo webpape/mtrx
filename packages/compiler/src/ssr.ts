@@ -93,7 +93,7 @@ function renderNode(node: NodeExpr, program: Program, activeRoute: string): stri
     case 'InputNode':
       return `<input class="mtrx-input" type="${esc(node.inputType)}" placeholder="${esc(node.placeholder)}" aria-label="${esc(node.placeholder)}">`;
     case 'ToggleThemeNode':
-      return `<button type="button" class="mtrx-btn icon ghost${node.label === '◑' ? ' mtrx-theme' : ''}" aria-label="Basculer le thème">${renderLabel(node.label)}</button>`;
+      return `<button type="button" class="mtrx-btn icon ghost${node.label === '◑' ? ' mtrx-theme' : ''}" aria-label="Toggle theme">${renderLabel(node.label)}</button>`;
     case 'ActionBtnNode': {
       const cls = ['mtrx-btn', ...node.classes].map(esc).join(' ');
       return `<button type="button" class="${cls}">${renderLabel(node.label)}</button>`;

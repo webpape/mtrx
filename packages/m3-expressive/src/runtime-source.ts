@@ -550,7 +550,7 @@ function registerM3Expressive() {
     connectedCallback() {
       if (this._init) return; this._init = true;
       const opts = (this.getAttribute("options") || "").split("|").map(s => s.trim()).filter(Boolean);
-      const sel = ce("select"); sel.setAttribute("aria-label", this.getAttribute("label") || "Sélection");
+      const sel = ce("select"); sel.setAttribute("aria-label", this.getAttribute("label") || "Select");
       for (const o of opts) { const op = ce("option", "", o); op.value = o; sel.appendChild(op); }
       if (this.getAttribute("value")) sel.value = this.getAttribute("value");
       this._sel = sel;

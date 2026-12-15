@@ -9,7 +9,7 @@ T Task{id:num,title:str,done:bool}
 $query=""; $newTitle=""; ~isDark=1
 $filter:"all"|"active"|"done"="all"
 $tasks:Task[]=Task[
-   [1,"Créer le compilateur MTRX",true],
+   [1,"Build the MTRX compiler",true],
    [2,"Convertir Vue 3 en MTRX",false],
    [3,"Tester le build PWA",false]
 ]
@@ -27,9 +27,9 @@ fn removeTask(id:num)=>$tasks=rm($tasks,id)
 
 [H L"Vue3 → MTRX Tasks" .badge"{$remaining} restantes" !~isDark->:root"◑"]
 [M
-   [.row I$newTitle:"Nouvelle tâche..." !.primary(addTask())"Ajouter"]
+   [.row I$newTitle:"New task..." !.primary(addTask())"Add"]
    I$query#search:"Filtrer..."
    C$filter["all":"Toutes","active":"Actives","done":"Faites"]
-   $visibleTasks|*{article.tx[it.done&&"done"]@(toggleTask(it.id))>h4:.title+button.mtrx-btn.danger@(removeTask(it.id)):"✕"}:"Aucune tâche correspondante."
+   $visibleTasks|*{article.tx[it.done&&"done"]@(toggleTask(it.id))>h4:.title+button.mtrx-btn.danger@(removeTask(it.id)):"✕"}:"No matching tasks."
 ]
 [F "Converti depuis Vue 3 + TypeScript"]
