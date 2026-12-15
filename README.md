@@ -120,7 +120,7 @@ This single line produces a sortable, paginated table with avatars, status pills
 
 We ran the exact same 2-step prompt ([`benchmarks/ai-prompt-test/PROMPT.md`](benchmarks/ai-prompt-test/PROMPT.md) — **Prompt 1**: build a full responsive Team Task & Sprint Tracker; **Prompt 2**: add 4 new features to the existing app) across 3 parallel AI agents:
 
-![MTRX vs React vs Vue — Live AI Coding Benchmark](docs/assets/ai-benchmark-chart.svg)
+![MTRX vs React vs Vue — Live AI Coding Benchmark](https://raw.githubusercontent.com/webpape/mtrx/main/docs/assets/ai-benchmark-chart.svg)
 
 | Stack | Final Lines | Tokens P1 (`o200k`) | +Tokens P2 | Final Tokens | Total Consumed (Write + Read) | AI Time (P1 + P2) | vs MTRX |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
